@@ -1261,7 +1261,10 @@ metadata defined by <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</sp
             <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.1">
-                <p id="section-toc.1-1.19.2.1.1"><a href="#appendix-D.1" class="auto internal xref">D.1</a>.  <a href="#name-00" class="internal xref">-00</a></p>
+                <p id="section-toc.1-1.19.2.1.1"><a href="#appendix-D.1" class="auto internal xref">D.1</a>.  <a href="#name-01" class="internal xref">-01</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.2">
+                <p id="section-toc.1-1.19.2.2.1"><a href="#appendix-D.2" class="auto internal xref">D.2</a>.  <a href="#name-00" class="internal xref">-00</a></p>
 </li>
             </ul>
 </li>
@@ -1501,7 +1504,7 @@ entry the client needs.<a href="#section-2.1-2.2.1" class="pilcrow">¶</a></p>
           <li id="section-2.1-2.4">
             <p id="section-2.1-2.4.1">The AS splits the entry into cells as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does, applies the
 type's mapping to each cell, and asks the PDP. It issues a token for what
-the PDP permits. This step is what this binding defines.<a href="#section-2.1-2.4.1" class="pilcrow">¶</a></p>
+the PDP permits. <strong>This step is what this binding defines.</strong><a href="#section-2.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-2.1-2.5">
             <p id="section-2.1-2.5.1">The client retries the call with the new token.<a href="#section-2.1-2.5.1" class="pilcrow">¶</a></p>
@@ -2843,14 +2846,44 @@ remediation.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
       <h2 id="name-document-history">
 <a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<div id="section">
+<div id="history-01">
 <section id="appendix-D.1">
-        <h3 id="name-00">
-<a href="#appendix-D.1" class="section-number selfRef">D.1. </a><a href="#name-00" class="section-name selfRef">-00</a>
+        <h3 id="name-01">
+<a href="#appendix-D.1" class="section-number selfRef">D.1. </a><a href="#name-01" class="section-name selfRef">-01</a>
         </h3>
 <ul class="normal">
 <li class="normal" id="appendix-D.1-1.1">
-            <p id="appendix-D.1-1.1.1">Initial version.<a href="#appendix-D.1-1.1.1" class="pilcrow">¶</a></p>
+            <p id="appendix-D.1-1.1.1">Scoped to token issuance. The AS is the only enforcement point this
+document defines; the RS's use of the mapping is described in a
+non-normative section (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#appendix-D.1-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-D.1-1.2">
+            <p id="appendix-D.1-1.2.1">Permits <code>for_each</code> in an <code>evaluations</code> entry, for one decision per list
+element with the entry decided whole (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#appendix-D.1-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-D.1-1.3">
+            <p id="appendix-D.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
+decided one by one, and defines how a denied element narrows the entry
+(<a href="#cell-axis" class="auto internal xref">Section 3.2</a>, <a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-D.1-1.4">
+            <p id="appendix-D.1-1.4.1">Requires optional selection for every token claim other than <code>sub</code>.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-D.1-1.5">
+            <p id="appendix-D.1-1.5.1">Adds a worked example of the default mapping, and opens each example with
+the entry it is about.<a href="#appendix-D.1-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="history-00">
+<section id="appendix-D.2">
+        <h3 id="name-00">
+<a href="#appendix-D.2" class="section-number selfRef">D.2. </a><a href="#name-00" class="section-name selfRef">-00</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="appendix-D.2-1.1">
+            <p id="appendix-D.2-1.1.1">Initial version.<a href="#appendix-D.2-1.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

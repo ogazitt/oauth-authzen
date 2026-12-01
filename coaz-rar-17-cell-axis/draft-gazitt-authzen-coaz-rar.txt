@@ -73,7 +73,8 @@ Table of Contents
    Appendix B.  Open Issues
    Appendix C.  Acknowledgments
    Appendix D.  Document History
-     D.1.  -00
+     D.1.  -01
+     D.2.  -00
    Appendix E.  Notices
    Author's Address
 
@@ -253,8 +254,8 @@ Table of Contents
 
    4.  The AS splits the entry into cells as [ISSUANCE] does, applies
        the type's mapping to each cell, and asks the PDP.  It issues a
-       token for what the PDP permits.  This step is what this binding
-       defines.
+       token for what the PDP permits. *This step is what this binding
+       defines.*
 
    5.  The client retries the call with the new token.
 
@@ -1249,7 +1250,25 @@ Appendix C.  Acknowledgments
 
 Appendix D.  Document History
 
-D.1.  -00
+D.1.  -01
+
+   *  Scoped to token issuance.  The AS is the only enforcement point
+      this document defines; the RS's use of the mapping is described in
+      a non-normative section (Section 11).
+
+   *  Permits for_each in an evaluations entry, for one decision per
+      list element with the entry decided whole (Section 5).
+
+   *  Adds authzen_cells, which lets a type declare a list whose
+      elements are decided one by one, and defines how a denied element
+      narrows the entry (Section 3.2, Section 3.3).
+
+   *  Requires optional selection for every token claim other than sub.
+
+   *  Adds a worked example of the default mapping, and opens each
+      example with the entry it is about.
+
+D.2.  -00
 
    *  Initial version.
 
