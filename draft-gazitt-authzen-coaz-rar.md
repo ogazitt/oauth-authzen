@@ -196,25 +196,57 @@ under {{ISSUANCE}}.
 ## Architecture {#architecture}
 
 ~~~ ascii-art
- Type definer ----> AS types metadata endpoint
- (ecosystem, RS,    { "<type>": { "schema": {...},
-  MCP server)                     "authzen_mapping": {...} } }
-                                    |
-                                    | adopted by the AS
-                                    v
- +--------+  (1) token request  +------+  (2) evaluations  +-----+
- | Client |-------------------->|  AS  |------------------>| PDP |
- |        |<--------------------|      |<------------------|     |
- +--------+  (3) token          +------+      decisions    +-----+
-~~~
-{: #fig-architecture title="The mapping at issuance"}
+ Type definer -----> AS types metadata endpoint
+ (ecosystem, RS,     { "<type>": { "schema": {...},
+  MCP server)                      "authzen_mapping": {...} } }
 
-1. The client requests a token with `authorization_details`. The entry may
-   be one an RS asked for in a remediation challenge of {{RARMETA}}.
-2. The AS splits each entry into cells as {{ISSUANCE}} does, applies the
-   type's mapping to each cell, and sends the resulting evaluations to the
-   PDP.
-3. The AS issues a token for what the PDP permits.
+ +--------+
+ |        |                        +----------------+
+ |        |  (1) call              |       RS       |
+ |        |----------------------->| (or gateway)   |
+ |        |<-----------------------|                |
+ |        |  (2) 401, remediation  +----------------+
+ |        |
+ |        |                        +----------------+      +-------+
+ |        |  (3) token request     |                | (4)  |       |
+ | Client |----------------------->|       AS       |----->|       |
+ |        |<-----------------------|                |      |       |
+ |        |  token                 +----------------+      |       |
+ |        |                                                |  PDP  |
+ |        |                        +----------------+      |       |
+ |        |  (5) retry             |       RS       | (6)  |       |
+ |        |----------------------->| (or gateway)   |----->|       |
+ |        |<-----------------------|                |      |       |
+ |        |  200                   +----------------+      +-------+
+ +--------+
+~~~
+{: #fig-architecture title="Policy-driven issuance and access"}
+
+1. The client calls the RS with a token that does not cover the call.
+2. The RS answers with the remediation challenge of {{RARMETA}}, naming the
+   entry the client needs.
+3. The client requests a token for that entry.
+4. The AS splits the entry into cells as {{ISSUANCE}} does, applies the
+   type's mapping to each cell, and asks the PDP. It issues a token for what
+   the PDP permits. This step is what this binding defines.
+5. The client retries the call with the new token.
+6. The RS asks the PDP before permitting the call, in the vocabulary the
+   mapping defines ({{call-time}}).
+
+Steps 1 and 2 are absent when a client requests an entry without having been
+refused, as with a standing grant. Step 6 occurs on every call the token
+covers.
+
+Both decisions, whether to issue the token and whether to permit the call,
+are policy decisions made by a PDP through the same Authorization API. The
+type's mapping is what lets the two be asked in the same terms, so that
+policy about a type can be written once.
+
+The PDP at step 4 and the PDP at step 6 need not be the same. In a
+cross-domain deployment the AS's PDP holds the policy of the organization
+whose user or agent is asking, and the RS's PDP holds the policy of the
+organization that owns the resource. The mapping gives them a common
+vocabulary without requiring a common policy.
 
 # Information Model {#information-model}
 
