@@ -56,9 +56,6 @@ normative:
     author:
       - name: "Google"
 informative:
-  RFC6750:
-  RFC7662:
-  RFC9068:
   RFC9728:
   AUTHMETA: I-D.zehavi-oauth-authority-metadata
   COAZMCP:
@@ -79,16 +76,14 @@ informative:
 This specification defines COAZ-RAR, the COAZ binding, as defined by the COAZ
 Framework {{COAZFW}}, for OAuth 2.0 Rich Authorization Requests {{RFC9396}}.
 An authorization details type is typically defined by one party and processed
-by others: an authorization server decides whether to grant an entry of that
-type, and a resource server decides whether a call is permitted under it.
-This binding lets the definer of a type publish, once, how an entry of that
-type maps onto an OpenID AuthZEN Authorization API request {{AUTHZEN}}, and
-lets both enforcement points apply that mapping. The authorization server
-applies it at token issuance, under the AuthZEN profile for OAuth 2.0 token
-issuance {{ISSUANCE}}; the resource server applies it when a call arrives.
-Both ask the Policy Decision Point their questions in one vocabulary. The
-mapping is published as a member of the type's entry in the authorization
-details types metadata defined by {{RARMETA}}.
+by another: the authorization server that decides whether to grant an entry of
+that type. This binding lets the definer of a type publish, once, how an entry
+of that type maps onto an OpenID AuthZEN Authorization API request {{AUTHZEN}}.
+The authorization server applies that mapping at token issuance, under the
+AuthZEN profile for OAuth 2.0 token issuance {{ISSUANCE}}, so that the Policy
+Decision Point is asked about what the entry actually requests. The mapping is
+published as a member of the type's entry in the authorization details types
+metadata defined by {{RARMETA}}.
 
 --- middle
 
@@ -108,9 +103,8 @@ different servers." The resource server (RS) whose API a type describes is
 another definer. So is a Model Context Protocol {{MCP}} server, whose tool
 input schemas are type definitions in all but name.
 
-RFC 9396 leaves the decision to grant an entry, and the RS's decision on a
-call made under it, to each server. Two pieces of adjacent work narrow that
-gap from different sides:
+RFC 9396 leaves the decision to grant an entry to each AS. Two pieces of
+adjacent work narrow that gap from different sides:
 
 - The AuthZEN profile for OAuth 2.0 token issuance {{ISSUANCE}} lets an AS
   externalize the issuance decision to a Policy Decision Point (PDP). It
@@ -134,19 +128,15 @@ enforce it.
 
 This specification is COAZ-RAR, the COAZ binding for authorization details. It
 treats an authorization details type as the operation description, and the
-types metadata of {{RARMETA}} as the place a mapping is published. Two
-enforcement points apply it:
+types metadata of {{RARMETA}} as the place a mapping is published. The AS
+applies the mapping at issuance, to each cell of each requested entry, in
+place of the per-cell mapping of {{ISSUANCE}}. It is a companion to
+{{ISSUANCE}}. Apart from the mapping, it changes {{ISSUANCE}} only for a type
+that declares `authzen_cells` ({{cell-axis}}).
 
-- The AS, at issuance, for each cell of each requested entry, in place of the
-  per-cell projection of {{ISSUANCE}}.
-
-- The RS, when a call arrives, for the entry the call amounts to.
-
-Because both apply the same mapping, both ask the PDP in one vocabulary. Where
-the entry names a specific resource, as it does when the RS built it from a
-call it refused, the AS and the RS ask the same question. Where it doesn't, as
-with a standing grant, the AS asks about the class of resource and the RS asks
-about the member of it that the call touches.
+The RS still decides each call for itself ({{call-time}}). The mapping helps
+there only as a shared vocabulary: it states the questions a decision about
+the type turns on, so the RS can ask its PDP in the same terms.
 
 ## Requirements Notation and Conventions
 
@@ -178,17 +168,6 @@ Type Definer:
 : The party that defines an authorization details type and its meaning: an
   ecosystem, a resource server operator, or an MCP server.
 
-Issuance PEP:
-: The AS, acting as a PEP when it decides whether to grant an entry under
-  {{ISSUANCE}}.
-
-Resource PEP:
-: The RS, or a gateway in front of it, acting as a PEP when it decides whether
-  to permit a call.
-
-Projection:
-: The entry and cell that an RS determines a call amounts to.
-
 Prospective Token:
 : The set of claims the AS will place in the access token it is about to
   issue, as known before the PDP is asked.
@@ -197,7 +176,8 @@ Prospective Token:
 
 This binding fulfils the binding conformance requirements of the COAZ
 Framework {{COAZFW}} as summarized below; each row is specified in the
-referenced section.
+referenced section. The PEP is the AS, deciding whether to grant an entry
+under {{ISSUANCE}}.
 
 | Framework requirement | This binding |
 |---|---|
@@ -207,78 +187,45 @@ referenced section.
 | Expression language | Framework default: CEL {{CEL}} ({{expressions}}) |
 | Envelopes | `evaluation` and `evaluations`; `for_each` permitted ({{envelopes}}) |
 | Operations in scope | One cell of one entry; no pass-through set ({{operations}}) |
-| Default mapping behavior | The per-cell projection of {{ISSUANCE}} ({{default-mapping}}) |
+| Default mapping behavior | The per-cell mapping of {{ISSUANCE}} ({{default-mapping}}) |
 | Declared mapping behavior | The type definer MAY declare a mapping; it overrides the default for that type ({{declared-mappings}}) |
 | Trust-anchored fields | `subject.id`, by verification ({{declared-mappings}}) |
-| Error transport | OAuth error responses at the AS, HTTP status at the RS ({{errors}}) |
+| Error transport | OAuth error responses ({{errors}}) |
 | Discoverability | The types metadata endpoint of {{RARMETA}} ({{declaring}}) |
 
 ## Architecture {#architecture}
 
 ~~~ ascii-art
- Type definer -----> AS types metadata endpoint, read by both PEPs
- (ecosystem, RS,     { "<type>": { "schema": {...},
-  MCP server)                      "authzen_mapping": {...} } }
-
- +--------+
- |        |                        +----------------+
- |        |  (1) call              |  Resource PEP  |
- |        |----------------------->| (RS / gateway) |
- |        |<-----------------------|                |
- |        |  (2) 401, remediation  +----------------+
- |        |
- |        |                        +----------------+      +-------+
- |        |  (3) token request     |  Issuance PEP  | (4)  |       |
- | Client |----------------------->|      (AS)      |----->|       |
- |        |<-----------------------|                |      |       |
- |        |  token                 +----------------+      |       |
- |        |                                                |  PDP  |
- |        |                        +----------------+      |       |
- |        |  (5) retry             |  Resource PEP  | (6)  |       |
- |        |----------------------->| (RS / gateway) |----->|       |
- |        |<-----------------------|                |      |       |
- |        |  200                   +----------------+      +-------+
- +--------+
+ Type definer ----> AS types metadata endpoint
+ (ecosystem, RS,    { "<type>": { "schema": {...},
+  MCP server)                     "authzen_mapping": {...} } }
+                                    |
+                                    | adopted by the AS
+                                    v
+ +--------+  (1) token request  +------+  (2) evaluations  +-----+
+ | Client |-------------------->|  AS  |------------------>| PDP |
+ |        |<--------------------|      |<------------------|     |
+ +--------+  (3) token          +------+      decisions    +-----+
 ~~~
-{: #fig-architecture title="One mapping, two enforcement points"}
+{: #fig-architecture title="The mapping at issuance"}
 
-1. The client calls the RS with a token that does not cover the call.
-2. The RS projects the call onto an entry and answers with the remediation
-   challenge of {{RARMETA}}, carrying that entry.
-3. The client requests a token for the entry.
-4. The AS applies the type's mapping to each cell of the entry and asks the
-   PDP, under {{ISSUANCE}}. It issues a token for what the PDP permits.
-5. The client retries the call with the new token.
-6. The RS applies the same mapping to its projection of the call and asks
-   the PDP before permitting it.
-
-Steps 1 and 2 are absent when a client requests an entry without having been
-refused, as with a standing grant. Step 6 occurs on every call the token
-covers, whether or not the entry came from a remediation.
-
-The PDP at step 4 and the PDP at step 6 need not be the same. In a
-cross-domain deployment the AS's PDP holds the policy of the organization
-whose user or agent is asking, and the RS's PDP holds the policy of the
-organization that owns the resource. The mapping gives them a common
-vocabulary without requiring a common policy.
+1. The client requests a token with `authorization_details`. The entry may
+   be one an RS asked for in a remediation challenge of {{RARMETA}}.
+2. The AS splits each entry into cells as {{ISSUANCE}} does, applies the
+   type's mapping to each cell, and sends the resulting evaluations to the
+   PDP.
+3. The AS issues a token for what the PDP permits.
 
 # Information Model {#information-model}
 
-This binding exposes four input variables to expressions. Each is populated
-differently at the two enforcement points.
-
-| Variable | At the Issuance PEP | At the Resource PEP |
-|---|---|---|
-| `detail` | The entry being evaluated, after any enrichment by the AS ({{enrichment}}) | The entry of the projection ({{projection}}) |
-| `cell` | The cell being evaluated ({{cells}}) | The cell of the projection |
-| `token` | The prospective token ({{prospective-token}}) | The claims of the presented access token |
-| `params` | `{"name": <type>, "arguments": <detail>}` | The same, or the MCP `params` object where the Resource PEP is an MCP gateway |
+This binding exposes four input variables to expressions:
 
 `detail`:
-: A map holding the entry, with every member it carries, including `type`.
+: A map holding the entry being evaluated, with every member it carries,
+  including `type`, after any enrichment by the AS ({{enrichment}}).
 
 `cell`:
-: A map with a `location` key (string), an `action` key (string), a
+: The cell being evaluated ({{cells}}): a map with a `location` key (string), an `action` key (string), a
   `datatype` key (string) that is present only when the cell has a datatype,
   and a `name` key (string) holding the action name {{ISSUANCE}} forms for the
   cell: the action alone, or the action and datatype joined by a colon. For a
@@ -286,28 +233,23 @@ differently at the two enforcement points.
   the list element the cell came from ({{cell-axis}}).
 
 `token`:
-: A map of access token claims. At the Resource PEP these are the decoded
-  claims of a JWT access token {{RFC9068}} or the members of a token
-  introspection response {{RFC7662}}.
+: A map of the claims of the token about to be issued ({{prospective-token}}).
 
 `params`:
-: A map holding the operation's name and arguments in the shape COAZ-MCP
+: `{"name": <type>, "arguments": <detail>}`: the entry in the shape COAZ-MCP
   {{COAZMCP}} exposes for `tools/call`. It exists so that a mapping written for
   an MCP tool runs unchanged when that tool is also used as an authorization
   details type ({{mcp-tools}}).
 
 ## Cells {#cells}
 
-At the Issuance PEP, the cells of an entry and their order are those of the
+The cells of an entry and their order are those of the
 Authorization Detail Tuple section of {{ISSUANCE}}, including its substitutions
 for absent members: an absent `locations` takes each requested target, an
 absent `actions` takes the reserved name `authorization_detail`, and an absent
 `datatypes` yields cells without a `datatype` key. Unless the type declares
 `authzen_cells` ({{cell-axis}}), this binding does not change how many cells
 an entry has; it changes only how each cell becomes evaluations.
-
-At the Resource PEP, the cell is the location, action, and datatype that the
-call occupies, in the type's own vocabulary.
 
 ## Lists of Permissions {#cell-axis}
 
@@ -377,10 +319,12 @@ location and an action:
 - Datatypes, if the entry has any, come from the entry as usual.
 
 For the `files` entry above, that gives three cells: (`/myfiles/A`,
-`read`), (`/myfiles/A/X`, `read`), and (`/myfiles/A/X`, `write`). `cell.item` holds the element, so a declared
-mapping can read members of it that `authzen_cells` does not name. The
-default mapping needs nothing more than `cell.location` and `cell.name`, so a
-type like `files` needs no declared mapping.
+`read`), (`/myfiles/A/X`, `read`), and (`/myfiles/A/X`, `write`).
+
+`cell.item` holds the element, so a declared mapping can read members of it
+that `authzen_cells` does not name. The default mapping needs nothing more
+than `cell.location` and `cell.name`, so a type like `files` needs no
+declared mapping.
 
 The following are mapping errors ({{errors}}):
 
@@ -425,58 +369,23 @@ produced by the steps above:
 - Each element is unchanged, except that its declared `actions` member may
   hold fewer values, but not none.
 
-## The Resource PEP's Projection {#projection}
-
-A Resource PEP MUST be able to project each call it authorizes under this
-binding onto an entry and a cell. The entry's `type` is the type that
-describes the call, and its other members are the values the call supplies
-for that type's members.
-
-Where a call addresses a specific resource and the type allows `identifier`
-({{Section 2.2 of RFC9396}}: "a specific resource available at the API"), the
-projection MUST set `identifier` to that resource. This is what lets a mapping
-ask about the instance at the RS while the AS, given an entry without an
-`identifier`, asks about the class ({{granularity}}).
-
-For a type that declares `authzen_cells` ({{cell-axis}}), a call touches
-one element of the list:
-
-- The projection's list MUST hold exactly that one element.
-- If `actions` is declared, the element's actions MUST be exactly the one
-  action the call performs.
-- The cell is formed from that element as at the Issuance PEP, and
-  `cell.item` is the element.
-- A granted entry covers the call if it holds an element with the same
-  location (where `location` is declared) whose actions include the call's
-  action (where `actions` is declared).
-
-{{ex-files}} shows a call that writes a file.
-
-The projection is also the basis of the remediation entry of {{RARMETA}},
-which that document says is "built using the failed resource request." A
-Resource PEP that issues a remediation challenge SHOULD construct its entry
-from the projection, adding `locations`, `actions`, and `datatypes` from the
-cell only where the type's schema allows those members. Building the
-remediation from the projection is what makes the AS evaluate, at issuance,
-the question the RS will ask when the call is retried.
-
 ## The Prospective Token {#prospective-token}
 
-At issuance there is no token yet. The Issuance PEP binds `token` to the
+At issuance there is no token yet. The AS binds `token` to the
 claims it will place in the token it is about to issue: at least `sub`,
 `client_id`, and `aud`, and any other claim it will mint that does not depend
 on the PDP's response. Claims that the PDP's response would add, such as those
 of the `claims` key of {{ISSUANCE}}, are not available.
 
-A mapping intended for both enforcement points MUST use optional selection
-(`.?`) for any claim other than `sub`, so that an AS that does not mint the
-claim produces an absent value rather than a mapping error.
+A mapping MUST use optional selection (`.?`) for any claim other than `sub`,
+so that an AS that does not mint the claim produces an absent value rather
+than a mapping error.
 
 ## Enrichment {#enrichment}
 
 {{Section 7.1 of RFC9396}} allows an AS to enrich an entry with values the user
-selects during the interaction, such as a specific record. At the Issuance PEP,
-`detail` MUST be the entry after enrichment. A mapping that selects a member
+selects during the interaction, such as a specific record. `detail` MUST be
+the entry after enrichment. A mapping that selects a member
 the client did not send, such as `identifier`, would otherwise fail on every
 request from a client that relies on enrichment.
 
@@ -488,7 +397,7 @@ escapes a literal `$`. An expression yields **absent** by CEL optional
 selection or by `optional.none()`, and the containing member is omitted.
 
 Every mapping in this binding, including the default, contains expressions, so
-a conforming PEP MUST include a CEL evaluator. An Issuance PEP SHOULD compile
+a conforming AS MUST include a CEL evaluator. The AS SHOULD compile
 a type's mapping when it adopts the type ({{declaring}}) rather than per
 request.
 
@@ -508,10 +417,9 @@ Any other envelope key is a mapping error.
 
 An entry of an `evaluations` array may carry `for_each`, as Section 2.7.1 of
 {{COAZFW}} defines it. It repeats that evaluation once for each element of a
-list in the entry ({{ex-patients}}). Each PEP MUST be configured with a
-maximum number of evaluations per cell. At the Issuance PEP, these
-evaluations also count toward any limit it applies to the batch under
-{{ISSUANCE}}.
+list in the entry ({{ex-patients}}). The AS MUST be configured with a
+maximum number of evaluations per cell. These evaluations also count toward
+any limit it applies to the batch under {{ISSUANCE}}.
 
 A cell is permitted only if all of its evaluations are permits, so with
 `for_each` one denied element refuses the whole cell. If a denied element
@@ -525,10 +433,11 @@ applied once per cell, and the cell is permitted only if every evaluation the
 mapping produces for it is a permit, which is the fail-closed rule of the
 framework applied to the cell.
 
-At the Issuance PEP, the number of cells is set by the entry, by
-{{ISSUANCE}}, and by `authzen_cells` where declared, not by the mapping. That is how this binding keeps the number of
-decisions fixed by the envelope, as the framework requires, while an entry
-still yields as many questions as its product contains. How the cells of an
+The number of cells is set by the entry, by {{ISSUANCE}}, and by
+`authzen_cells` where declared, not by the mapping. That is how this binding
+keeps the number of decisions fixed by the envelope, as the framework
+requires, while an entry still yields as many questions as its product
+contains. How the cells of an
 entry combine into what is granted, and what the AS does when some are
 denied, is defined by {{ISSUANCE}} ("A Denied Cell Narrows an Entry") and is
 outside this binding.
@@ -552,7 +461,7 @@ the object describing that type:
   one by one ({{cell-axis}}). It can be declared with or without
   `authzen_mapping`.
 
-A PEP selects the mapping for a type as follows:
+The AS selects the mapping for a type as follows:
 
 1. If the type's metadata object has an `authzen_mapping` member, use it.
 
@@ -568,26 +477,21 @@ as it is for the type's schema. The type definer may be an ecosystem, an RS,
 or an MCP server. An AS operator **adopts** the mapping in the same act by
 which it adopts the type's schema today, and takes it on as configuration; the
 AS does not fetch a mapping from a type definer at request time. The AS's
-types metadata endpoint is the channel through which the mapping is
-distributed, not the source of its authority. A Resource PEP obtains the
-mapping from that endpoint, so that both enforcement points apply the type
-definer's mapping.
-
-Where one type is used by several RSs, possibly under different operators,
-the type and its mapping are their shared vocabulary. Each RS brings its own
-PDP and policy ({{architecture}}).
+types metadata endpoint is where others can read the mapping, not the source
+of its authority. Where one type is used by several RSs, possibly under
+different operators, the type and its mapping are their shared vocabulary.
 
 The types metadata endpoint is not access-controlled. Publishing a mapping
 there discloses which members of a type the policy considers, which is the
 shape of the authorization question and not the policy that answers it. An AS
 that considers even that shape sensitive can omit `authzen_mapping` from the
-published metadata and provision the Resource PEP with it by other means.
+metadata it publishes; it needs only its own configured copy.
 
 # Default Mapping {#default-mapping}
 
-Where a type declares no mapping, a PEP applies the following default to each
-cell. It is the per-cell projection of the Authorization Detail Tuple section
-of {{ISSUANCE}}, expressed as a COAZ mapping:
+Where a type declares no mapping, the AS applies the following default to
+each cell. It is the per-cell mapping of the Authorization Detail Tuple
+section of {{ISSUANCE}}, expressed as a COAZ mapping:
 
 ~~~ json
 {
@@ -637,19 +541,16 @@ The first of them is:
 
 If the PDP denies `write:photos`, the AS grants the other three. One entry
 cannot say "these three but not the fourth", so {{ISSUANCE}} has the AS split
-them into several entries, in the shape of RFC 9396 Figure 6. When the client later reads a customer's contacts, the
-RS projects the call onto the cell `read`, `contacts` at the same location,
-and asks the PDP the same first question.
+them into several entries, in the shape of RFC 9396 Figure 6.
 
-The subject and the top-level context are supplied by the PEP: by
-{{ISSUANCE}} at the Issuance PEP, and from the presented token at the Resource
-PEP ({{declared-mappings}}). Where {{ISSUANCE}} declines to compound a
-datatype into an action name (a `datatypes` value containing a colon),
-`cell.name` is the action alone.
+The subject and the top-level context are supplied by the AS, as
+{{ISSUANCE}} defines ({{declared-mappings}}). Where {{ISSUANCE}} declines to
+compound a datatype into an action name (a `datatypes` value containing a
+colon), `cell.name` is the action alone.
 
-The default asks about the location, so it aligns the two enforcement points
-at the level of the class of resource only. A type that needs the RS to ask
-about a specific resource declares a mapping ({{granularity}}).
+The default asks about the location, not about a specific resource. A type
+whose decisions depend on a specific resource declares a mapping
+({{granularity}}).
 
 # Declared Mappings {#declared-mappings}
 
@@ -657,15 +558,14 @@ A type definer MAY declare a mapping for a type. A declared mapping overrides
 the default for every cell of every entry of that type, and for no other type.
 
 `subject.id` is trust-anchored, enforced by verification. A declared mapping
-MAY set `subject.id`; if it does, it MUST set it to `$token.sub`, and the PEP
-MUST verify that the resolved value equals the authenticated subject: at the
-Issuance PEP, the subject {{ISSUANCE}} places in the request; at the Resource
-PEP, the `sub` claim of the presented token. A mismatch is a mapping error. If
-a declared mapping omits `subject` or `subject.id`, the PEP supplies them as it
-would for the default mapping.
+MAY set `subject.id`; if it does, it MUST set it to `$token.sub`, and the AS
+MUST verify that the resolved value equals the subject {{ISSUANCE}} places in
+the request. A mismatch is a mapping error. If a declared mapping omits
+`subject` or `subject.id`, the AS supplies them as it would for the default
+mapping.
 
 A declared mapping using the `evaluations` envelope MUST NOT set `subject` in
-any entry of its `evaluations` array; a PEP MUST treat one that does as a
+any entry of its `evaluations` array; the AS MUST treat one that does as a
 mapping error.
 
 Every attribute a declared mapping supplies other than the verified
@@ -721,7 +621,7 @@ A mapping can branch per action where actions concern different entities; a
 creditor. The CEL conditional operator serves for that, as COAZ-MCP's examples
 show.
 
-For the `initiate` cell of this entry, the Issuance PEP produces:
+For the `initiate` cell of this entry, the AS produces:
 
 ~~~ json
 {
@@ -736,10 +636,6 @@ For the `initiate` cell of this entry, the Issuance PEP produces:
   "context": { "agent": "fintech-app" }
 }
 ~~~
-
-When the client retries `POST /payments` with the token, the Resource PEP
-projects the request body onto the same entry and produces the same
-evaluation.
 
 ## Two Decisions per Cell {#ex-two}
 
@@ -910,13 +806,6 @@ element ({{reassembly}}) and grants:
 ~~~
 {: #fig-files-granted title="The files entry after one denied cell"}
 
-Later, the client tries to write `/myfiles/A/X` with that token. The RS
-projects the call onto an entry whose list holds one element,
-`{"path": "/myfiles/A/X", "access": ["write"]}`. The granted entry has no
-element for that path with `write`, so the token does not cover the call.
-The RS refuses it, and may send a remediation challenge carrying that
-entry.
-
 ## Class and Instance {#granularity}
 
 The `customer_information` type of {{Section 2.2 of RFC9396}}, with
@@ -932,10 +821,10 @@ like Figure 5 of RFC 9396, with no `identifier`:
 }
 ~~~
 
-A call to `GET /customers/c-77/contacts` names one customer, so the RS
-projects it onto the same entry with `"identifier": "c-77"` added. The
-mapping asks about the collection in the first case and about the customer
-in the second:
+A client that wants access to one customer sends the same entry with
+`"identifier": "c-77"` added, or the AS adds it when the user picks the
+customer during the interaction ({{enrichment}}). The mapping asks about the
+collection in the first case and about the customer in the second:
 
 ~~~ json
 {
@@ -952,21 +841,16 @@ in the second:
 ~~~
 {: #fig-class-instance title="One mapping, two levels of detail"}
 
-At issuance the PDP is asked `read:contacts` on
-`customer_information:https://example.com/customers`, which today's policy may
-answer by role. At the RS it is asked `read:contacts` on `customer:c-77`, which
-a policy may answer by the subject's relationship to that customer. The policy
-can move from the first answer to the second without either enforcement point
-changing, because the RS was asking about the instance all along. A PDP that
-does not hold the relation between a customer and the collection can be given
-it by the mapping, as a resource property set only when `identifier` is
-present.
+For the standing grant, the PDP is asked `read:contacts` on
+`customer_information:https://example.com/customers`, which a policy may
+answer by role. For the one customer, it is asked `read:contacts` on
+`customer:c-77`, which a policy may answer by the subject's relationship to
+that customer. A PDP that does not hold the relation between a customer and
+the collection can be given it by the mapping, as a resource property set
+only when `identifier` is present.
 
-A token granted on the class does not cover every instance. A call about a
-customer the subject has no relationship with is refused by the Resource PEP's
-own evaluation, even though the token covers the call. When an RS remediates a
-refused call ({{projection}}), the entry carries the `identifier`, and the AS
-asks about the instance as well.
+A token granted on the class does not cover every customer in it. The RS
+still decides each call itself ({{call-time}}).
 
 ## MCP Tools as Authorization Details Types {#mcp-tools}
 
@@ -974,18 +858,14 @@ An MCP tool can be used as an authorization details type: its `type` is a URI
 naming the tool, its members are the tool's arguments, and its schema is the
 tool's input schema. If that input schema carries a COAZ-MCP `x-authzen-mapping`,
 step 2 of {{declaring}} selects it, and the `params` variable lets it run
-unchanged: `params.arguments` is the entry at the Issuance PEP and the
-`tools/call` arguments at an MCP gateway, and `token.sub` is the authenticated
-subject at both.
+unchanged at the AS: `params.arguments` is the entry, as it would be the
+`tools/call` arguments at an MCP gateway, and `token.sub` is the subject.
 
-An MCP gateway that refuses a `tools/call` can therefore remediate with an
-entry built from the call's arguments, and the AS evaluates, at issuance, the
-call the gateway will see on retry. This gives issuance a decision on the
-concrete arguments of a specific call, which it otherwise does not have.
+An entry built from the arguments of a specific call, such as one an MCP
+gateway puts in a remediation challenge, gives the AS a decision on those
+concrete arguments at issuance, which it otherwise does not have.
 
-# PEP Behavior {#pep-behavior}
-
-## Issuance PEP
+# AS Behavior {#pep-behavior}
 
 When an AS processes a token request carrying `authorization_details` under
 {{ISSUANCE}}, it MUST, for each entry:
@@ -1009,53 +889,43 @@ type that declares `authzen_cells` is narrowed as {{reassembly}} defines. The
 response shaping and no-broadening rules of {{ISSUANCE}} are unchanged, and
 its structural check is unchanged except as {{reassembly}} adds to it.
 
-## Resource PEP
-
-When an RS receives a call it authorizes under this binding, it MUST:
-
-1. Validate the access token as it otherwise would.
-
-2. Project the call onto an entry and a cell ({{projection}}).
-
-3. Determine whether the token's `authorization_details` cover the projection,
-   using the details the AS made available to it ({{Section 9 of RFC9396}}). If they do not, the RS SHOULD
-   answer with the remediation challenge of {{RARMETA}}, built from the
-   projection, and MUST NOT perform the call.
-
-4. Select the type's mapping, populate the input variables, resolve the
-   mapping, and verify the trust-anchored `subject.id`.
-
-5. Send the constructed request to the PDP and permit the call only if every
-   decision is a permit.
-
-6. Before performing the call, confirm that the call's projection is
-   unchanged from the one evaluated, as COAZ-MCP requires of a message, and
-   re-evaluate or refuse it otherwise.
-
-Step 3 asks whether the token covers the call; step 5 asks whether policy
-permits it. Both are required. A token is evidence of what was granted at
-issuance; it is not evidence that the call, as made, is permitted now.
-
 # Error Handling {#errors}
 
 The framework's three categories are reported as follows.
 
-| Category | Issuance PEP | Resource PEP |
-|---|---|---|
-| Mapping error | `invalid_authorization_details` {{RFC9396}} | HTTP 500 |
-| Authorization denial | As {{ISSUANCE}} defines for denied cells and gates | HTTP 403 |
-| PDP communication error | As {{ISSUANCE}} defines: HTTP 503 with `Retry-After` | HTTP 503 |
+| Category | Reported as |
+|---|---|
+| Mapping error | `invalid_authorization_details` {{RFC9396}} |
+| Authorization denial | As {{ISSUANCE}} defines for denied cells and gates |
+| PDP communication error | As {{ISSUANCE}} defines: HTTP 503 with `Retry-After` |
 
-A mapping error at the Issuance PEP is reported as
-`invalid_authorization_details` because the entry, as received and enriched,
-cannot be evaluated; the client can do nothing with it but change the entry.
-An AS MUST NOT relay the text of a mapping error to the client, for the same
-reason {{ISSUANCE}} forbids relaying PDP reasons.
+A mapping error is reported as `invalid_authorization_details` because the
+entry, as received and enriched, cannot be evaluated; the client can do
+nothing with it but change the entry. An AS MUST NOT relay the text of a
+mapping error to the client, for the same reason {{ISSUANCE}} forbids
+relaying PDP reasons.
 
-A denial at the Resource PEP of a call the token covers is answered with HTTP
-403 and not with a remediation challenge: no token would change the decision.
-An RS MAY include an `error` value as {{RFC6750}} allows, and MUST NOT include
-PDP reasons.
+# Authorization at the Resource Server {#call-time}
+
+This section is non-normative.
+
+This binding governs issuance. It does not change how an RS authorizes a
+call. A token issued under it is evidence of what was granted, not that a
+given call is permitted now: policy and relationships can change during the
+token's life, and a grant on a class of resources does not cover every
+member of it. The RS decides each call as it otherwise would.
+
+The mapping is still useful to the RS as a vocabulary. It states the
+questions a decision about the type turns on, so an RS that asks its PDP in
+the same terms lets one policy answer both decisions. An RS that defined the
+type can write those calls in its own code.
+
+A PEP that did not define the type, such as a gateway in front of the RS,
+can apply the mapping itself once it has an entry for the call. Where the
+call carries the entry's members directly, as the arguments of an MCP
+`tools/call` do ({{mcp-tools}}), that is straightforward; COAZ-MCP
+{{COAZMCP}} covers that case. How any other HTTP request corresponds to an
+entry is outside this document.
 
 # Guidance for Mapping Authors {#guidance}
 
@@ -1064,7 +934,7 @@ This section is non-normative.
 | The member is | Put it in | Example |
 |---|---|---|
 | An entity the decision is about | `resource` (`type` and `id`) | `creditor_account:DE02...` |
-| The specific resource, when the entry or call names one | `resource.id`, from `identifier` | `customer:c-77` |
+| The specific resource, when the entry names one | `resource.id`, from `identifier` | `customer:c-77` |
 | A quantity or parameter of the act | `action.properties` | `{"amount": "123.50", "currency": "EUR"}` |
 | A second entity the act touches | A second evaluation | a debit of the source and a payment to the payee |
 | A filter the client placed on its request | `resource.properties` | a sensitivity filter on a records request |
@@ -1083,11 +953,6 @@ lets the PDP distinguish small payments from large ones, but not 25,000 from
 60,000. COAZ-MCP's discussion of authorization granularity applies equally
 here: an input a mapping does not project is not evaluated by the PDP.
 
-A filter the client places on its request (a set of sensitivity labels, say)
-exists in the entry but not in a call, so the AS and RS will see different
-properties for it. That is expected and is one reason decision-critical inputs
-belong in the five-tuple.
-
 An assertion about who is asking, carried in an entry, is client-supplied and
 untrusted. The AS has to verify it against an authoritative source; the
 mapping cannot make it trustworthy.
@@ -1098,7 +963,7 @@ mapping cannot make it trustworthy.
 
 A declared mapping determines what the PDP is asked. A mapping that omits a
 decision-critical member, or projects it lossily, yields permits that do not
-reflect that member. An AS or RS that uses a type relies on the type definer
+reflect that member. An AS that adopts a type relies on the type definer
 for its mapping, and the trust it places there is the same trust it already
 places in the type's schema; deployments SHOULD review a mapping when adopting
 a type, as they would review the schema.
@@ -1108,27 +973,25 @@ poor mapping, only weaken tokens addressed to itself, provided the AS
 restricts each token's audience to the evaluated resource as {{ISSUANCE}}
 requires.
 
-## Remediation Entries Are Client-Carried
+## Entries Are Client-Supplied
 
-The remediation entry passes through the client, which can alter it before
-requesting a token. The AS evaluates the entry it receives, so an altered entry
-yields at most a token for what the altered entry describes, and only if
-policy permits that. When the call is retried, the RS projects it afresh and
-checks both coverage and policy, so a token for an altered entry does not
-cover the original call unless the alteration was immaterial to it.
+Every entry reaches the AS through the client, including one an RS built for
+a remediation challenge, and the client can alter it. The AS evaluates the
+entry it receives, so an altered entry yields at most a token for what the
+altered entry describes, and only if policy permits that.
 
 ## Staleness
 
 A permit at issuance holds for the life of the token, and policy or
-relationships can change in that time. The Resource PEP's evaluation on each
-call is what bounds the consequence. This binding does not make an issuance
-decision a substitute for a decision at the RS.
+relationships can change in that time. The RS's own authorization of each
+call ({{call-time}}) is what bounds the consequence. This binding does not
+make an issuance decision a substitute for a decision at the RS.
 
 ## Fail-Closed Enforcement
 
 As the framework requires, a mapping error, a denial, or a PDP communication
-failure results in the cell, and therefore the call or the corresponding part
-of the grant, being refused.
+failure results in the cell, and therefore the corresponding part of the
+grant, being refused.
 
 # IANA Considerations
 
@@ -1153,17 +1016,17 @@ can be used unchanged.
 
 {{ISSUANCE}} defines the issuance decision this binding plugs into: the batch,
 the gate tuples, the cell decomposition, and how decisions shape the token.
-This binding replaces the per-cell projection for types that declare a
-mapping; its default mapping is that projection. For types that declare
+This binding replaces the per-cell mapping for types that declare a mapping;
+its default mapping is that per-cell mapping. For types that declare
 `authzen_cells`, it also changes how an entry is split into cells and how a
 denied cell narrows it, and adds to the structural check.
 
 ## OAuth 2.0 RAR Metadata and Error Remediation
 
 {{RARMETA}} defines the types metadata endpoint where a mapping is published,
-and the remediation challenge whose entry this binding builds from the RS's
-projection. It defines no consumer of the types metadata within its own flow;
-this binding adds two.
+and the remediation challenge with which an RS tells a client which entry to
+request. It defines no consumer of the types metadata within its own flow;
+this binding adds one, the AS's issuance decision.
 
 ## OAuth 2.0 Authority Metadata
 
