@@ -1454,40 +1454,75 @@ under <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>.<a href=
         <h3 id="name-architecture">
 <a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-architecture" class="section-name selfRef">Architecture</a>
         </h3>
-<span id="name-the-mapping-at-issuance"></span><div id="fig-architecture">
+<span id="name-policy-driven-issuance-and-"></span><div id="fig-architecture">
 <figure id="figure-1">
           <div class="alignLeft art-ascii-art art-text artwork" id="section-2.1-1.1">
 <pre>
- Type definer ----&gt; AS types metadata endpoint
- (ecosystem, RS,    { "&lt;type&gt;": { "schema": {...},
-  MCP server)                     "authzen_mapping": {...} } }
-                                    |
-                                    | adopted by the AS
-                                    v
- +--------+  (1) token request  +------+  (2) evaluations  +-----+
- | Client |--------------------&gt;|  AS  |------------------&gt;| PDP |
- |        |&lt;--------------------|      |&lt;------------------|     |
- +--------+  (3) token          +------+      decisions    +-----+
+ Type definer -----&gt; AS types metadata endpoint
+ (ecosystem, RS,     { "&lt;type&gt;": { "schema": {...},
+  MCP server)                      "authzen_mapping": {...} } }
+
+ +--------+
+ |        |                        +----------------+
+ |        |  (1) call              |       RS       |
+ |        |-----------------------&gt;| (or gateway)   |
+ |        |&lt;-----------------------|                |
+ |        |  (2) 401, remediation  +----------------+
+ |        |
+ |        |                        +----------------+      +-------+
+ |        |  (3) token request     |                | (4)  |       |
+ | Client |-----------------------&gt;|       AS       |-----&gt;|       |
+ |        |&lt;-----------------------|                |      |       |
+ |        |  token                 +----------------+      |       |
+ |        |                                                |  PDP  |
+ |        |                        +----------------+      |       |
+ |        |  (5) retry             |       RS       | (6)  |       |
+ |        |-----------------------&gt;| (or gateway)   |-----&gt;|       |
+ |        |&lt;-----------------------|                |      |       |
+ |        |  200                   +----------------+      +-------+
+ +--------+
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
-<a href="#name-the-mapping-at-issuance" class="selfRef">The mapping at issuance</a>
+<a href="#name-policy-driven-issuance-and-" class="selfRef">Policy-driven issuance and access</a>
           </figcaption></figure>
 </div>
 <ol start="1" type="1" class="normal type-1" id="section-2.1-2">
 <li id="section-2.1-2.1">
-            <p id="section-2.1-2.1.1">The client requests a token with <code>authorization_details</code>. The entry may
-be one an RS asked for in a remediation challenge of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>.<a href="#section-2.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-2.1.1">The client calls the RS with a token that does not cover the call.<a href="#section-2.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-2.1-2.2">
-            <p id="section-2.1-2.2.1">The AS splits each entry into cells as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does, applies the
-type's mapping to each cell, and sends the resulting evaluations to the
-PDP.<a href="#section-2.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-2.2.1">The RS answers with the remediation challenge of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>, naming the
+entry the client needs.<a href="#section-2.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-2.1-2.3">
-            <p id="section-2.1-2.3.1">The AS issues a token for what the PDP permits.<a href="#section-2.1-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-2.3.1">The client requests a token for that entry.<a href="#section-2.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.4">
+            <p id="section-2.1-2.4.1">The AS splits the entry into cells as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does, applies the
+type's mapping to each cell, and asks the PDP. It issues a token for what
+the PDP permits. This step is what this binding defines.<a href="#section-2.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.5">
+            <p id="section-2.1-2.5.1">The client retries the call with the new token.<a href="#section-2.1-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.6">
+            <p id="section-2.1-2.6.1">The RS asks the PDP before permitting the call, in the vocabulary the
+mapping defines (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#section-2.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
+<p id="section-2.1-3">Steps 1 and 2 are absent when a client requests an entry without having been
+refused, as with a standing grant. Step 6 occurs on every call the token
+covers.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<p id="section-2.1-4">Both decisions, whether to issue the token and whether to permit the call,
+are policy decisions made by a PDP through the same Authorization API. The
+type's mapping is what lets the two be asked in the same terms, so that
+policy about a type can be written once.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
+<p id="section-2.1-5">The PDP at step 4 and the PDP at step 6 need not be the same. In a
+cross-domain deployment the AS's PDP holds the policy of the organization
+whose user or agent is asking, and the RS's PDP holds the policy of the
+organization that owns the resource. The mapping gives them a common
+vocabulary without requiring a common policy.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
