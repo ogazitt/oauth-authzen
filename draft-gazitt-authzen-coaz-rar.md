@@ -228,7 +228,7 @@ under {{ISSUANCE}}.
 3. The client requests a token for that entry.
 4. The AS splits the entry into cells as {{ISSUANCE}} does, applies the
    type's mapping to each cell, and asks the PDP. It issues a token for what
-   the PDP permits. This step is what this binding defines.
+   the PDP permits. **This step is what this binding defines.**
 5. The client retries the call with the new token.
 6. The RS asks the PDP before permitting the call, in the vocabulary the
    mapping defines ({{call-time}}).
@@ -1100,7 +1100,21 @@ remediation.
 
 # Document History
 
-## -00
+## -01 {#history-01}
+
+* Scoped to token issuance. The AS is the only enforcement point this
+  document defines; the RS's use of the mapping is described in a
+  non-normative section ({{call-time}}).
+* Permits `for_each` in an `evaluations` entry, for one decision per list
+  element with the entry decided whole ({{envelopes}}).
+* Adds `authzen_cells`, which lets a type declare a list whose elements are
+  decided one by one, and defines how a denied element narrows the entry
+  ({{cell-axis}}, {{reassembly}}).
+* Requires optional selection for every token claim other than `sub`.
+* Adds a worked example of the default mapping, and opens each example with
+  the entry it is about.
+
+## -00 {#history-00}
 
 * Initial version.
 
