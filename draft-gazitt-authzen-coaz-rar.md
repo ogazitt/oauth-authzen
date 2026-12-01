@@ -170,8 +170,9 @@ Cell:
 : One combination of a `locations` value, an `actions` value, and, where
   present, a `datatypes` value of an entry. {{Section 2.2 of RFC9396}} defines an
   entry as the product of these values; a cell is one element of that product.
-  For a type that declares a cell axis, the location or the action of a cell
-  can instead come from an element of a type-specific array ({{cell-axis}}).
+  For a type that declares `authzen_cells`, the location or the action of a
+  cell can instead come from an element of a list in the entry
+  ({{cell-axis}}).
 
 Type Definer:
 : The party that defines an authorization details type and its meaning: an
@@ -281,8 +282,8 @@ differently at the two enforcement points.
   `datatype` key (string) that is present only when the cell has a datatype,
   and a `name` key (string) holding the action name {{ISSUANCE}} forms for the
   cell: the action alone, or the action and datatype joined by a colon. For a
-  type that declares a cell axis, `cell` also has an `item` key holding the
-  element of the axis that the cell was formed from ({{cell-axis}}).
+  type that declares `authzen_cells`, `cell` also has an `item` key holding
+  the list element the cell came from ({{cell-axis}}).
 
 `token`:
 : A map of access token claims. At the Resource PEP these are the decoded
@@ -301,98 +302,121 @@ At the Issuance PEP, the cells of an entry and their order are those of the
 Authorization Detail Tuple section of {{ISSUANCE}}, including its substitutions
 for absent members: an absent `locations` takes each requested target, an
 absent `actions` takes the reserved name `authorization_detail`, and an absent
-`datatypes` yields cells without a `datatype` key. Unless the type declares a
-cell axis ({{cell-axis}}), this binding does not change how many cells an
-entry has; it changes only how each cell becomes evaluations.
+`datatypes` yields cells without a `datatype` key. Unless the type declares
+`authzen_cells` ({{cell-axis}}), this binding does not change how many cells
+an entry has; it changes only how each cell becomes evaluations.
 
 At the Resource PEP, the cell is the location, action, and datatype that the
 call occupies, in the type's own vocabulary.
 
-## A Declared Cell Axis {#cell-axis}
+## Lists of Permissions {#cell-axis}
 
-Some types carry their multiplicity in a type-specific array rather than in
-the common data fields. In {{Section 2.1 of RFC9396}} Figure 4, each element of
-`permissions` names a path and the access wanted to it. {{ISSUANCE}} does not
-decompose such an array, so without a declaration the entry is decided as a
-whole, and one refused path refuses all of them.
+Some types put what the client wants in a list. The `files` type of
+{{Section 2.1 of RFC9396}} (Figure 4) is one:
 
-A type definer MAY declare that such an array is a **cell axis**, with the
-`authzen_cells` member of the type's metadata ({{declaring}}). Its value is an
-object with the following members. Each names a member by its name, not by a
-path or an expression.
+~~~ json
+{
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read", "write"] }
+  ]
+}
+~~~
+{: #fig-files-entry title="RFC 9396 Figure 4"}
+
+This entry asks for three things: read `/myfiles/A`, read `/myfiles/A/X`,
+and write `/myfiles/A/X`. {{ISSUANCE}} only splits an entry along
+`locations`, `actions`, and `datatypes`, so on its own it asks the PDP one
+question about the whole entry, and one refused path refuses all of them.
+
+To let the AS grant some of them and not others, the type definer declares
+the list in the type's metadata ({{declaring}}):
+
+~~~ json
+"authzen_cells": {
+  "items": "permissions",
+  "location": "path",
+  "actions": "access"
+}
+~~~
+
+This tells the AS that each element of `permissions` is its own request,
+that `path` says where, and that `access` says what. The AS asks the PDP one
+question for each path and access value, using the type's mapping (the
+default mapping, if none is declared). If the PDP denies write on
+`/myfiles/A/X`, the AS removes `write` from that element and grants the rest
+({{ex-files}}).
+
+The members of `authzen_cells` are:
 
 `items`:
-: REQUIRED. String. The name of a member of the entry whose value is an array.
-  Each element of the array contributes cells.
+: REQUIRED. String. The name of the list: a member of the entry whose value
+  is an array.
 
 `location`:
-: OPTIONAL. String. The name of a member of each element whose value is a
-  string. When declared, it supplies the location of each cell formed from the
-  element, in place of the locations {{ISSUANCE}} forms for the entry.
+: OPTIONAL. String. The name of the member of each element that holds the
+  location, as a string. If it is not declared, the entry's locations are
+  used, as {{ISSUANCE}} forms them.
 
 `actions`:
-: OPTIONAL. String. The name of a member of each element whose value is an
-  array of strings. When declared, each of its values supplies the action of a
-  cell formed from the element, in place of the actions {{ISSUANCE}} forms for
-  the entry.
+: OPTIONAL. String. The name of the member of each element that holds the
+  actions, as an array of strings. If it is not declared, the entry's actions
+  are used, as {{ISSUANCE}} forms them.
 
-For an entry of such a type, the Issuance PEP forms the cells of each element
-of `items`, in order. A cell's location is the element's `location` member
-where it is declared, and otherwise each location {{ISSUANCE}} forms for the
-entry. Its action is each value of the element's `actions` member where it is
-declared, and otherwise each action {{ISSUANCE}} forms for the entry. Its
-datatype is formed as {{ISSUANCE}} forms it for the entry. `cell.item` holds
-the element.
+Each value is a member name, not a path or an expression.
 
-If `items` is absent from the entry or is not a non-empty array, or if an
-element lacks a declared member or holds a value of the wrong type, the entry
-cannot be evaluated; this is a mapping error ({{errors}}). The Issuance PEP
-MUST limit the number of cells it forms for one entry and MUST reject an entry
-over that limit with `invalid_authorization_details` before asking the PDP,
-for the reasons {{ISSUANCE}} gives under Request Amplification.
+For each element, in order, the AS forms one cell for each combination of a
+location and an action, taking each from the element where it is declared
+and from the entry where it is not. Datatypes, if the entry has any, come
+from the entry as usual. `cell.item` holds the element, so a declared
+mapping can read members of it that `authzen_cells` does not name. The
+default mapping needs nothing more than `cell.location` and `cell.name`, so a
+type like `files` needs no declared mapping.
 
-Because `cell.location` and `cell.name` are populated, the default mapping
-({{default-mapping}}) applies to such a type unchanged, and the type needs no
-declared mapping. A declared mapping can read `cell.item` for members of the
-element that the axis does not name.
+The following are mapping errors ({{errors}}):
 
-Declaring a cell axis is the type definer's statement that removing elements
-of `items`, or values of their `actions` member, narrows what an entry grants.
-That holds for file permissions. It does not hold for a bulk payment, where
-dropping a line changes the transaction, or for a list of required approvers,
-where dropping one broadens the grant. Types like those do not declare a cell
-axis, and are decided as a whole.
+- `items` is missing from the entry, is not an array, or is empty.
+- An element is missing a declared member, or holds the wrong type there.
 
-## Reassembly {#reassembly}
+The AS MUST limit the number of cells it forms for one entry, and MUST reject
+an entry over that limit with `invalid_authorization_details` before asking
+the PDP, for the reasons {{ISSUANCE}} gives under Request Amplification.
 
-For a type that declares a cell axis, the Issuance PEP reassembles each entry
-from its permitted cells as follows, in place of the reassembly {{ISSUANCE}}
-defines in "A Denied Cell Narrows an Entry":
+Only declare `authzen_cells` if removing things from the list makes the
+grant smaller. That is true for files. It is not true for a bulk payment,
+where removing a line changes the payment, or for a list of required
+approvers, where removing one makes the grant bigger. Types like those do not
+declare it, and are granted all or nothing.
 
-1. Where `actions` is declared, a value of an element's `actions` member is
-   kept only if every cell formed from that element and that value is
-   permitted.
+## Narrowing a List {#reassembly}
 
-2. Where `actions` is not declared, an element is kept only if every cell
-   formed from it is permitted.
+When the PDP denies some cells of an entry whose type declares
+`authzen_cells`, the AS removes what was denied, as follows. This replaces
+"A Denied Cell Narrows an Entry" of {{ISSUANCE}} for such an entry.
 
-3. An element whose `actions` member is left with no values is removed.
+- If `actions` is declared, an action is removed from an element unless
+  every cell formed from that element and that action was permitted.
+- If `actions` is not declared, an element is removed unless every cell
+  formed from it was permitted.
+- An element with no actions left is removed.
+- Nothing else in the entry or its elements changes.
 
-4. Every other member of the entry, and of each element that is kept, is
-   unchanged.
+An entry with no elements left is dropped, like an entry whose cells were all
+denied, and {{ISSUANCE}} says what happens if no entry is left in the
+request. The AS only removes things, so it can never grant something the PDP
+did not permit.
 
-An entry left with no elements is dropped, and the rule of {{ISSUANCE}} for a
-request with no surviving entry applies. Because a value is kept only where
-every cell formed from it is permitted, reassembly can remove what the PDP
-denied but cannot return anything it did not permit.
+A PDP may instead return the entry it permits, in the `authorization_details`
+key of {{ISSUANCE}}. For an entry of such a type, the structural check of
+{{ISSUANCE}} also requires that the returned entry be one the AS could have
+produced by the steps above:
 
-Where the PDP returns an `authorization_details` key in place of reassembly,
-an entry of such a type passes the structural check of {{ISSUANCE}} only if it
-is also an entry that this reassembly could produce from the requested entry:
-every member other than `items` is unchanged, and `items` holds a subset of
-the requested elements, in their requested order, each unchanged except that
-its `actions` member, where declared, holds a non-empty subset of the
-requested values.
+- Every member other than the list is unchanged.
+- The list holds some of the requested elements, in the requested order.
+- Each element is unchanged, except that its declared `actions` member may
+  hold fewer values, but not none.
 
 ## The Resource PEP's Projection {#projection}
 
@@ -407,13 +431,19 @@ projection MUST set `identifier` to that resource. This is what lets a mapping
 ask about the instance at the RS while the AS, given an entry without an
 `identifier`, asks about the class ({{granularity}}).
 
-For a type that declares a cell axis ({{cell-axis}}), the projection's `items`
-member MUST hold exactly one element, the one the call touches, with its
-`actions` member, where declared, holding exactly the action the call
-performs. The cell is formed from that element as at the Issuance PEP, and
-`cell.item` is the element. A granted entry of the type covers the projection
-if it holds an element with the same `location` member, where declared, whose
-`actions` member, where declared, includes the call's action.
+For a type that declares `authzen_cells` ({{cell-axis}}), a call touches
+one element of the list:
+
+- The projection's list MUST hold exactly that one element.
+- If `actions` is declared, the element's actions MUST be exactly the one
+  action the call performs.
+- The cell is formed from that element as at the Issuance PEP, and
+  `cell.item` is the element.
+- A granted entry covers the call if it holds an element with the same
+  location (where `location` is declared) whose actions include the call's
+  action (where `actions` is declared).
+
+{{ex-files}} shows a call that writes a file.
 
 The projection is also the basis of the remediation entry of {{RARMETA}},
 which that document says is "built using the failed resource request." A
@@ -469,17 +499,17 @@ This binding permits both envelope keys defined by the framework:
 
 Any other envelope key is a mapping error.
 
-This binding permits `for_each` in an entry of an `evaluations` array, as
-Section 2.7.1 of {{COAZFW}} defines it, for a cell that needs one decision per
-element of a list ({{ex-patients}}). Each PEP MUST be configured with a
-maximum number of evaluations per cell. At the Issuance PEP, the evaluations a
-cell produces also count toward any limit it applies to the batch under
+An entry of an `evaluations` array may carry `for_each`, as Section 2.7.1 of
+{{COAZFW}} defines it. It repeats that evaluation once for each element of a
+list in the entry ({{ex-patients}}). Each PEP MUST be configured with a
+maximum number of evaluations per cell. At the Issuance PEP, these
+evaluations also count toward any limit it applies to the batch under
 {{ISSUANCE}}.
 
-A cell is permitted only if every evaluation its mapping produces is a permit,
-so with `for_each` one denied element refuses the whole cell. A type for which
-a denied element should instead narrow the grant declares a cell axis
-({{cell-axis}}).
+A cell is permitted only if all of its evaluations are permits, so with
+`for_each` one denied element refuses the whole cell. If a denied element
+should instead remove just that element from the grant, the type declares
+`authzen_cells` ({{cell-axis}}) rather than using `for_each`.
 
 ## Operations in Scope {#operations}
 
@@ -488,8 +518,8 @@ applied once per cell, and the cell is permitted only if every evaluation the
 mapping produces for it is a permit, which is the fail-closed rule of the
 framework applied to the cell.
 
-At the Issuance PEP, the number of cells is set by the entry and by
-{{ISSUANCE}}, not by the mapping. That is how this binding keeps the number of
+At the Issuance PEP, the number of cells is set by the entry, by
+{{ISSUANCE}}, and by `authzen_cells` where declared, not by the mapping. That is how this binding keeps the number of
 decisions fixed by the envelope, as the framework requires, while an entry
 still yields as many questions as its product contains. How the cells of an
 entry combine into what is granted, and what the AS does when some are
@@ -511,8 +541,9 @@ the object describing that type:
   binding, for entries of this type.
 
 `authzen_cells`:
-: OPTIONAL. A cell axis for entries of this type ({{cell-axis}}). It can be
-  declared with or without `authzen_mapping`.
+: OPTIONAL. Names a list in entries of this type whose elements are decided
+  one by one ({{cell-axis}}). It can be declared with or without
+  `authzen_mapping`.
 
 A PEP selects the mapping for a type as follows:
 
@@ -561,6 +592,48 @@ of {{ISSUANCE}}, expressed as a COAZ mapping:
 ~~~
 {: #fig-default title="The default mapping"}
 
+For example, the `customer_information` entry of {{Section 2.2 of RFC9396}}
+(Figure 5) asks for read and write access to contacts and photos:
+
+~~~ json
+{
+  "type": "customer_information",
+  "locations": ["https://example.com/customers"],
+  "actions": ["read", "write"],
+  "datatypes": ["contacts", "photos"]
+}
+~~~
+{: #fig-default-entry title="RFC 9396 Figure 5"}
+
+The entry has one location, two actions, and two datatypes, so the AS forms
+four cells and asks the PDP four questions. Each has `resource.type`
+`customer_information` and `resource.id` `https://example.com/customers`:
+
+| `cell.action` | `cell.datatype` | `action.name` |
+|---|---|---|
+| `read` | `contacts` | `read:contacts` |
+| `read` | `photos` | `read:photos` |
+| `write` | `contacts` | `write:contacts` |
+| `write` | `photos` | `write:photos` |
+
+The first of them is:
+
+~~~ json
+{
+  "action": { "name": "read:contacts" },
+  "resource": {
+    "type": "customer_information",
+    "id": "https://example.com/customers"
+  }
+}
+~~~
+
+If the PDP denies `write:photos`, the AS grants the other three. One entry
+cannot say "these three but not the fourth", so {{ISSUANCE}} has the AS split
+them into several entries, in the shape of RFC 9396 Figure 6. When the client later reads a customer's contacts, the
+RS projects the call onto the cell `read`, `contacts` at the same location,
+and asks the PDP the same first question.
+
 The subject and the top-level context are supplied by the PEP: by
 {{ISSUANCE}} at the Issuance PEP, and from the presented token at the Resource
 PEP ({{declared-mappings}}). Where {{ISSUANCE}} declines to compound a
@@ -596,10 +669,25 @@ not on a declared `subject.type`.
 
 ## Payment Initiation {#ex-payment}
 
-The `payment_initiation` type of RFC 9396 Figure 2. The decision is about the
-creditor and the amount, both type-specific members that the default mapping
-does not reach. The declared mapping puts the creditor in the five-tuple and
-the amount, a parameter of the act, in `action.properties`:
+The `payment_initiation` entry of {{Section 2 of RFC9396}} (Figure 2):
+
+~~~ json
+{
+  "type": "payment_initiation",
+  "actions": ["initiate", "status", "cancel"],
+  "locations": ["https://example.com/payments"],
+  "instructedAmount": { "currency": "EUR", "amount": "123.50" },
+  "creditorName": "Merchant A",
+  "creditorAccount": { "iban": "DE02100100109307118603" },
+  "remittanceInformationUnstructured": "Ref Number Merchant"
+}
+~~~
+{: #fig-payment-entry title="RFC 9396 Figure 2"}
+
+What the policy cares about is the creditor and the amount. Both are
+type-specific members, and the default mapping does not look at them. The
+declared mapping puts the creditor in the resource and the amount, a
+parameter of the act, in `action.properties`:
 
 ~~~ json
 {
@@ -626,7 +714,7 @@ A mapping can branch per action where actions concern different entities; a
 creditor. The CEL conditional operator serves for that, as COAZ-MCP's examples
 show.
 
-For the `initiate` cell of the Figure 2 entry, the Issuance PEP produces:
+For the `initiate` cell of this entry, the Issuance PEP produces:
 
 ~~~ json
 {
@@ -648,9 +736,23 @@ evaluation.
 
 ## Two Decisions per Cell {#ex-two}
 
-A transfer type with no common data fields at all, so each entry is a single
-cell with the substituted action `authorization_detail`. The mapping ignores
-that action and asks two questions:
+An instant transfer type, illustrative and not from {{RFC9396}}. Its entries
+carry no common data fields at all:
+
+~~~ json
+{
+  "type": "https://scheme.example.org/instant_transfer",
+  "debtor_account": { "account_id": "acc-7731" },
+  "creditor_account": { "pix_key": "merchant@example.com" },
+  "instructed_amount": { "amount": "250.00", "currency": "BRL" }
+}
+~~~
+{: #fig-two-entry title="An instant transfer entry"}
+
+With no `actions`, the entry is one cell with the action
+`authorization_detail` ({{cells}}). The transfer has to be allowed twice:
+as a debit of the source account, and as a payment to the payee. The mapping
+ignores the cell's action and asks both questions:
 
 ~~~ json
 {
@@ -689,13 +791,35 @@ that action and asks two questions:
 ~~~
 {: #fig-two title="A declared mapping with two decisions per cell"}
 
+The AS grants the entry only if the PDP permits both.
+
 ## One Decision per Element, Decided Whole {#ex-patients}
 
-A type that lists the units a practitioner needs access to, one decision per
-unit. Its shape follows the `patients` array of the HelseID trust framework
-type in Appendix A of {{RARMETA}}; the action name and resource type are
-illustrative. The mapping uses `for_each`, so the cell is permitted only if
-every unit is:
+The HelseID trust framework type in Appendix A of {{RARMETA}} lists the care
+units a practitioner needs access to, in a `patients` array. {{RARMETA}}
+gives the type's schema but no example entry, so the following is
+illustrative, and leaves out the type's other required members
+(`practitioner` and `care_relationship`):
+
+~~~ json
+{
+  "type": "nhn:tillitsrammeverk:parameters",
+  "patients": [
+    {
+      "point_of_care": { "id": "4001", "system": "urn:example" },
+      "department": { "id": "D-12", "system": "urn:example" }
+    },
+    {
+      "point_of_care": { "id": "4001", "system": "urn:example" },
+      "department": { "id": "D-31", "system": "urn:example" }
+    }
+  ]
+}
+~~~
+{: #fig-patients-entry title="An entry with two care units"}
+
+The mapping asks one question per care unit. The action name and resource
+type are illustrative:
 
 ~~~ json
 {
@@ -719,19 +843,35 @@ every unit is:
 ~~~
 {: #fig-patients title="A declared mapping using for_each"}
 
-Declaring `"authzen_cells": {"items": "patients"}` instead, with the same
-mapping written without `for_each` and with `cell.item` in place of `item`,
-makes a denied unit narrow the entry rather than refuse it. Which is right is
-the type definer's decision: it depends on whether access to fewer units is
-still a grant the client can use.
+For the entry above, the AS sends two evaluations, one with `resource.id`
+`D-12` and one with `D-31`. Because of `for_each`, the entry is granted only
+if both are permitted.
+
+If access to just one of the units would still be useful to the client, the
+type definer declares `"authzen_cells": {"items": "patients"}` instead, and
+writes the same mapping without `for_each`, using `cell.item` where it used
+`item`. A denied unit is then removed from the entry, and the other is
+granted.
 
 ## Files {#ex-files}
 
-The `files` type of {{Section 2.1 of RFC9396}} Figure 4, whose multiplicity
-is in `permissions`. The type declares a cell axis and no mapping:
+The `files` entry of {{Section 2.1 of RFC9396}} (Figure 4):
 
 ~~~ json
 {
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read", "write"] }
+  ]
+}
+~~~
+
+The type declares `authzen_cells` and no mapping:
+
+~~~ json
+"authzen_cells": {
   "items": "permissions",
   "location": "path",
   "actions": "access"
@@ -739,8 +879,8 @@ is in `permissions`. The type declares a cell axis and no mapping:
 ~~~
 {: #fig-files-axis title="The authzen_cells member for the files type"}
 
-For the Figure 4 entry, the Issuance PEP forms three cells, and the default
-mapping turns each into one evaluation:
+The AS forms three cells, and the default mapping turns each into one
+evaluation:
 
 | `cell.location` | `cell.action` |
 |---|---|
@@ -748,8 +888,8 @@ mapping turns each into one evaluation:
 | `/myfiles/A/X` | `read` |
 | `/myfiles/A/X` | `write` |
 
-If the PDP denies `write` on `/myfiles/A/X`, the entry is reassembled
-({{reassembly}}) and granted as:
+If the PDP denies `write` on `/myfiles/A/X`, the AS removes `write` from that
+element ({{reassembly}}) and grants:
 
 ~~~ json
 {
@@ -763,17 +903,32 @@ If the PDP denies `write` on `/myfiles/A/X`, the entry is reassembled
 ~~~
 {: #fig-files-granted title="The files entry after one denied cell"}
 
-A call that writes `/myfiles/A/X` with that token is projected onto an entry
-whose one element is `{"path": "/myfiles/A/X", "access": ["write"]}`. No
-granted element covers it, so the Resource PEP refuses it, and may remediate
-with that entry.
+Later, the client tries to write `/myfiles/A/X` with that token. The RS
+projects the call onto an entry whose list holds one element,
+`{"path": "/myfiles/A/X", "access": ["write"]}`. The granted entry has no
+element for that path with `write`, so the token does not cover the call.
+The RS refuses it, and may send a remediation challenge carrying that
+entry.
 
 ## Class and Instance {#granularity}
 
-The `customer_information` type of RFC 9396 Figure 5, with `identifier`
-allowed. A client requesting a standing grant sends no `identifier`; a call to
-`GET /customers/c-77/contacts` names one. The mapping asks about the
-collection in the first case and about the customer in the second:
+The `customer_information` type of {{Section 2.2 of RFC9396}}, with
+`identifier` allowed. A client asking for a standing grant sends an entry
+like Figure 5 of RFC 9396, with no `identifier`:
+
+~~~ json
+{
+  "type": "customer_information",
+  "locations": ["https://example.com/customers"],
+  "actions": ["read"],
+  "datatypes": ["contacts"]
+}
+~~~
+
+A call to `GET /customers/c-77/contacts` names one customer, so the RS
+projects it onto the same entry with `"identifier": "c-77"` added. The
+mapping asks about the collection in the first case and about the customer
+in the second:
 
 ~~~ json
 {
@@ -832,8 +987,8 @@ When an AS processes a token request carrying `authorization_details` under
 
 2. Select the type's mapping ({{declaring}}).
 
-3. Form the entry's cells ({{cells}}), or, for a type that declares a cell
-   axis, as {{cell-axis}} defines.
+3. Form the entry's cells ({{cells}}), or, for a type that declares
+   `authzen_cells`, as {{cell-axis}} defines.
 
 4. For each cell, populate the input variables ({{information-model}}),
    resolve the mapping, verify the trust-anchored `subject.id`
@@ -843,7 +998,7 @@ When an AS processes a token request carrying `authorization_details` under
 The AS then sends the batch, including the gate tuples {{ISSUANCE}} defines,
 and composes the result as {{ISSUANCE}} defines, treating a cell as permitted
 only if every evaluation the mapping produced for it is a permit. An entry of a
-type that declares a cell axis is reassembled as {{reassembly}} defines. The
+type that declares `authzen_cells` is narrowed as {{reassembly}} defines. The
 response shaping and no-broadening rules of {{ISSUANCE}} are unchanged, and
 its structural check is unchanged except as {{reassembly}} adds to it.
 
@@ -992,9 +1147,9 @@ can be used unchanged.
 {{ISSUANCE}} defines the issuance decision this binding plugs into: the batch,
 the gate tuples, the cell decomposition, and how decisions shape the token.
 This binding replaces the per-cell projection for types that declare a
-mapping; its default mapping is that projection. For types that declare a cell
-axis, it also replaces the decomposition and the reassembly of an entry, and
-adds to the structural check.
+mapping; its default mapping is that projection. For types that declare
+`authzen_cells`, it also changes how an entry is split into cells and how a
+denied cell narrows it, and adds to the structural check.
 
 ## OAuth 2.0 RAR Metadata and Error Remediation
 
@@ -1026,9 +1181,9 @@ an issue in the editor's repository.
 
 3. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
-   ([openid/authzen#810](https://github.com/openid/authzen/pull/810)). A
-   cell axis ({{cell-axis}}) replaces the decomposition and reassembly that
-   {{ISSUANCE}} defines for an entry, and {{ISSUANCE}} does not yet say that a
+   ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
+   `authzen_cells` ({{cell-axis}}) changes how {{ISSUANCE}} splits an entry
+   into cells and narrows it, and {{ISSUANCE}} does not yet say that a
    binding may do so. ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
 
 4. Should the mapping be able to name the claims it requires of the
