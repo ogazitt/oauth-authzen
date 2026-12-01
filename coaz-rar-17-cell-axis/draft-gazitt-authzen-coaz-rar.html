@@ -21,7 +21,7 @@ Both ask the Policy Decision Point their questions in one vocabulary. The
 mapping is published as a member of the type's entry in the authorization
 details types metadata defined by  . 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="authorization" name="keyword">
 <meta content="AuthZEN" name="keyword">
 <meta content="OAuth" name="keyword">
@@ -29,19 +29,19 @@ details types metadata defined by  .
 <meta content="fine-grained authorization" name="keyword">
 <meta content="draft-gazitt-authzen-coaz-rar-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.1
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.1.1
     natsort 8.4.0
-    platformdirs 4.13.4
+    platformdirs 4.14.7
     pycountry 24.6.1
     PyYAML 6.0.3
     requests 2.33.1
-    wcwidth 0.9.2
+    wcwidth 0.9.4
 -->
 <link href="draft-gazitt-authzen-coaz-rar.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1042,7 +1042,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1067,7 +1067,7 @@ svg {
 <thead><tr>
 <td class="left"></td>
 <td class="center">coaz-rar</td>
-<td class="right">October 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Gazitt</td>
@@ -1082,7 +1082,7 @@ svg {
 <dd class="workgroup">OpenID AuthZEN</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-10-26" class="published">26 October 2026</time>
+<time datetime="2026-12-01" class="published">1 December 2026</time>
     </dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
@@ -1142,13 +1142,19 @@ details types metadata defined by <span>[<a href="#RARMETA" class="cite xref">RA
                 <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-cells" class="internal xref">Cells</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
-                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-the-resource-peps-projectio" class="internal xref">The Resource PEP's Projection</a></p>
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-a-declared-cell-axis" class="internal xref">A Declared Cell Axis</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
-                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-the-prospective-token" class="internal xref">The Prospective Token</a></p>
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-reassembly" class="internal xref">Reassembly</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
-                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-enrichment" class="internal xref">Enrichment</a></p>
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-the-resource-peps-projectio" class="internal xref">The Resource PEP's Projection</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-the-prospective-token" class="internal xref">The Prospective Token</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.6">
+                <p id="section-toc.1-1.3.2.6.1"><a href="#section-3.6" class="auto internal xref">3.6</a>.  <a href="#name-enrichment" class="internal xref">Enrichment</a></p>
 </li>
             </ul>
 </li>
@@ -1179,10 +1185,16 @@ details types metadata defined by <span>[<a href="#RARMETA" class="cite xref">RA
                 <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-two-decisions-per-cell" class="internal xref">Two Decisions per Cell</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
-                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-class-and-instance" class="internal xref">Class and Instance</a></p>
+                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-one-decision-per-element-de" class="internal xref">One Decision per Element, Decided Whole</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.4">
-                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-mcp-tools-as-authorization-" class="internal xref">MCP Tools as Authorization Details Types</a></p>
+                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-files" class="internal xref">Files</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.5">
+                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-class-and-instance" class="internal xref">Class and Instance</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.6">
+                <p id="section-toc.1-1.8.2.6.1"><a href="#section-8.6" class="auto internal xref">8.6</a>.  <a href="#name-mcp-tools-as-authorization-" class="internal xref">MCP Tools as Authorization Details Types</a></p>
 </li>
             </ul>
 </li>
@@ -1367,7 +1379,9 @@ defined by <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>. It a
           <dd style="margin-left: 1.5em" id="section-1.2-2.4">
             <p id="section-1.2-2.4.1">One combination of a <code>locations</code> value, an <code>actions</code> value, and, where
 present, a <code>datatypes</code> value of an entry. <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> defines an
-entry as the product of these values; a cell is one element of that product.<a href="#section-1.2-2.4.1" class="pilcrow">¶</a></p>
+entry as the product of these values; a cell is one element of that product.
+For a type that declares a cell axis, the location or the action of a cell
+can instead come from an element of a type-specific array (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-1.2-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.2-2.5">Type Definer:</dt>
@@ -1442,7 +1456,7 @@ referenced section.<a href="#section-2-1" class="pilcrow">¶</a></p>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Envelopes</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <code>evaluation</code> and <code>evaluations</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>)</td>
+              <code>evaluation</code> and <code>evaluations</code>; <code>for_each</code> permitted (<a href="#envelopes" class="auto internal xref">Section 5</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Operations in scope</td>
@@ -1565,8 +1579,8 @@ differently at the two enforcement points.<a href="#section-3-1" class="pilcrow"
             <td class="text-left" rowspan="1" colspan="1">
               <code>detail</code>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">The entry being evaluated, after any enrichment by the AS (<a href="#enrichment" class="auto internal xref">Section 3.4</a>)</td>
-            <td class="text-left" rowspan="1" colspan="1">The entry of the projection (<a href="#projection" class="auto internal xref">Section 3.2</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">The entry being evaluated, after any enrichment by the AS (<a href="#enrichment" class="auto internal xref">Section 3.6</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">The entry of the projection (<a href="#projection" class="auto internal xref">Section 3.4</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
@@ -1579,7 +1593,7 @@ differently at the two enforcement points.<a href="#section-3-1" class="pilcrow"
             <td class="text-left" rowspan="1" colspan="1">
               <code>token</code>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">The prospective token (<a href="#prospective-token" class="auto internal xref">Section 3.3</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">The prospective token (<a href="#prospective-token" class="auto internal xref">Section 3.5</a>)</td>
             <td class="text-left" rowspan="1" colspan="1">The claims of the presented access token</td>
           </tr>
           <tr>
@@ -1606,7 +1620,9 @@ differently at the two enforcement points.<a href="#section-3-1" class="pilcrow"
           <p id="section-3-3.4.1">A map with a <code>location</code> key (string), an <code>action</code> key (string), a
 <code>datatype</code> key (string) that is present only when the cell has a datatype,
 and a <code>name</code> key (string) holding the action name <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the
-cell: the action alone, or the action and datatype joined by a colon.<a href="#section-3-3.4.1" class="pilcrow">¶</a></p>
+cell: the action alone, or the action and datatype joined by a colon. For a
+type that declares a cell axis, <code>cell</code> also has an <code>item</code> key holding the
+element of the axis that the cell was formed from (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-3-3.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-3-3.5">
@@ -1623,7 +1639,7 @@ introspection response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]<
           <p id="section-3-3.8.1">A map holding the operation's name and arguments in the shape COAZ-MCP
 <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> exposes for <code>tools/call</code>. It exists so that a mapping written for
 an MCP tool runs unchanged when that tool is also used as an authorization
-details type (<a href="#mcp-tools" class="auto internal xref">Section 8.4</a>).<a href="#section-3-3.8.1" class="pilcrow">¶</a></p>
+details type (<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#section-3-3.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1636,60 +1652,172 @@ details type (<a href="#mcp-tools" class="auto internal xref">Section 8.4</a>).<
 Authorization Detail Tuple section of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, including its substitutions
 for absent members: an absent <code>locations</code> takes each requested target, an
 absent <code>actions</code> takes the reserved name <code>authorization_detail</code>, and an absent
-<code>datatypes</code> yields cells without a <code>datatype</code> key. This binding does not change
-how many cells an entry has; it changes only how each cell becomes evaluations.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<code>datatypes</code> yields cells without a <code>datatype</code> key. Unless the type declares a
+cell axis (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>), this binding does not change how many cells an
+entry has; it changes only how each cell becomes evaluations.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.1-2">At the Resource PEP, the cell is the location, action, and datatype that the
 call occupies, in the type's own vocabulary.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="projection">
+<div id="cell-axis">
 <section id="section-3.2">
-        <h3 id="name-the-resource-peps-projectio">
-<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-the-resource-peps-projectio" class="section-name selfRef">The Resource PEP's Projection</a>
+        <h3 id="name-a-declared-cell-axis">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-a-declared-cell-axis" class="section-name selfRef">A Declared Cell Axis</a>
         </h3>
-<p id="section-3.2-1">A Resource PEP MUST be able to project each call it authorizes under this
+<p id="section-3.2-1">Some types carry their multiplicity in a type-specific array rather than in
+the common data fields. In <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> Figure 4, each element of
+<code>permissions</code> names a path and the access wanted to it. <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does not
+decompose such an array, so without a declaration the entry is decided as a
+whole, and one refused path refuses all of them.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">A type definer MAY declare that such an array is a <strong>cell axis</strong>, with the
+<code>authzen_cells</code> member of the type's metadata (<a href="#declaring" class="auto internal xref">Section 6</a>). Its value is an
+object with the following members. Each names a member by its name, not by a
+path or an expression.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-3.2-3">
+          <dt id="section-3.2-3.1">
+<code>items</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-3.2">
+            <p id="section-3.2-3.2.1">REQUIRED. String. The name of a member of the entry whose value is an array.
+Each element of the array contributes cells.<a href="#section-3.2-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-3.3">
+<code>location</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-3.4">
+            <p id="section-3.2-3.4.1">OPTIONAL. String. The name of a member of each element whose value is a
+string. When declared, it supplies the location of each cell formed from the
+element, in place of the locations <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the entry.<a href="#section-3.2-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-3.5">
+<code>actions</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-3.6">
+            <p id="section-3.2-3.6.1">OPTIONAL. String. The name of a member of each element whose value is an
+array of strings. When declared, each of its values supplies the action of a
+cell formed from the element, in place of the actions <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for
+the entry.<a href="#section-3.2-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-3.2-4">For an entry of such a type, the Issuance PEP forms the cells of each element
+of <code>items</code>, in order. A cell's location is the element's <code>location</code> member
+where it is declared, and otherwise each location <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the
+entry. Its action is each value of the element's <code>actions</code> member where it is
+declared, and otherwise each action <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the entry. Its
+datatype is formed as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms it for the entry. <code>cell.item</code> holds
+the element.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.2-5">If <code>items</code> is absent from the entry or is not a non-empty array, or if an
+element lacks a declared member or holds a value of the wrong type, the entry
+cannot be evaluated; this is a mapping error (<a href="#errors" class="auto internal xref">Section 10</a>). The Issuance PEP
+MUST limit the number of cells it forms for one entry and MUST reject an entry
+over that limit with <code>invalid_authorization_details</code> before asking the PDP,
+for the reasons <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> gives under Request Amplification.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-6">Because <code>cell.location</code> and <code>cell.name</code> are populated, the default mapping
+(<a href="#default-mapping" class="auto internal xref">Section 7</a>) applies to such a type unchanged, and the type needs no
+declared mapping. A declared mapping can read <code>cell.item</code> for members of the
+element that the axis does not name.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+<p id="section-3.2-7">Declaring a cell axis is the type definer's statement that removing elements
+of <code>items</code>, or values of their <code>actions</code> member, narrows what an entry grants.
+That holds for file permissions. It does not hold for a bulk payment, where
+dropping a line changes the transaction, or for a list of required approvers,
+where dropping one broadens the grant. Types like those do not declare a cell
+axis, and are decided as a whole.<a href="#section-3.2-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="reassembly">
+<section id="section-3.3">
+        <h3 id="name-reassembly">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-reassembly" class="section-name selfRef">Reassembly</a>
+        </h3>
+<p id="section-3.3-1">For a type that declares a cell axis, the Issuance PEP reassembles each entry
+from its permitted cells as follows, in place of the reassembly <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
+defines in "A Denied Cell Narrows an Entry":<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-3.3-2">
+<li id="section-3.3-2.1">
+            <p id="section-3.3-2.1.1">Where <code>actions</code> is declared, a value of an element's <code>actions</code> member is
+kept only if every cell formed from that element and that value is
+permitted.<a href="#section-3.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.2">
+            <p id="section-3.3-2.2.1">Where <code>actions</code> is not declared, an element is kept only if every cell
+formed from it is permitted.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.3">
+            <p id="section-3.3-2.3.1">An element whose <code>actions</code> member is left with no values is removed.<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.4">
+            <p id="section-3.3-2.4.1">Every other member of the entry, and of each element that is kept, is
+unchanged.<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-3.3-3">An entry left with no elements is dropped, and the rule of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> for a
+request with no surviving entry applies. Because a value is kept only where
+every cell formed from it is permitted, reassembly can remove what the PDP
+denied but cannot return anything it did not permit.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">Where the PDP returns an <code>authorization_details</code> key in place of reassembly,
+an entry of such a type passes the structural check of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> only if it
+is also an entry that this reassembly could produce from the requested entry:
+every member other than <code>items</code> is unchanged, and <code>items</code> holds a subset of
+the requested elements, in their requested order, each unchanged except that
+its <code>actions</code> member, where declared, holds a non-empty subset of the
+requested values.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="projection">
+<section id="section-3.4">
+        <h3 id="name-the-resource-peps-projectio">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-the-resource-peps-projectio" class="section-name selfRef">The Resource PEP's Projection</a>
+        </h3>
+<p id="section-3.4-1">A Resource PEP MUST be able to project each call it authorizes under this
 binding onto an entry and a cell. The entry's <code>type</code> is the type that
 describes the call, and its other members are the values the call supplies
-for that type's members.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.2-2">Where a call addresses a specific resource and the type allows <code>identifier</code>
+for that type's members.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">Where a call addresses a specific resource and the type allows <code>identifier</code>
 (<span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>: "a specific resource available at the API"), the
 projection MUST set <code>identifier</code> to that resource. This is what lets a mapping
 ask about the instance at the RS while the AS, given an entry without an
-<code>identifier</code>, asks about the class (<a href="#granularity" class="auto internal xref">Section 8.3</a>).<a href="#section-3.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.2-3">The projection is also the basis of the remediation entry of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>,
+<code>identifier</code>, asks about the class (<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">For a type that declares a cell axis (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>), the projection's <code>items</code>
+member MUST hold exactly one element, the one the call touches, with its
+<code>actions</code> member, where declared, holding exactly the action the call
+performs. The cell is formed from that element as at the Issuance PEP, and
+<code>cell.item</code> is the element. A granted entry of the type covers the projection
+if it holds an element with the same <code>location</code> member, where declared, whose
+<code>actions</code> member, where declared, includes the call's action.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+<p id="section-3.4-4">The projection is also the basis of the remediation entry of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>,
 which that document says is "built using the failed resource request." A
 Resource PEP that issues a remediation challenge SHOULD construct its entry
 from the projection, adding <code>locations</code>, <code>actions</code>, and <code>datatypes</code> from the
 cell only where the type's schema allows those members. Building the
 remediation from the projection is what makes the AS evaluate, at issuance,
-the question the RS will ask when the call is retried.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+the question the RS will ask when the call is retried.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="prospective-token">
-<section id="section-3.3">
+<section id="section-3.5">
         <h3 id="name-the-prospective-token">
-<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-the-prospective-token" class="section-name selfRef">The Prospective Token</a>
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-the-prospective-token" class="section-name selfRef">The Prospective Token</a>
         </h3>
-<p id="section-3.3-1">At issuance there is no token yet. The Issuance PEP binds <code>token</code> to the
+<p id="section-3.5-1">At issuance there is no token yet. The Issuance PEP binds <code>token</code> to the
 claims it will place in the token it is about to issue: at least <code>sub</code>,
 <code>client_id</code>, and <code>aud</code>, and any other claim it will mint that does not depend
 on the PDP's response. Claims that the PDP's response would add, such as those
-of the <code>claims</code> key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">A mapping intended for both enforcement points MUST use optional selection
+of the <code>claims</code> key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+<p id="section-3.5-2">A mapping intended for both enforcement points MUST use optional selection
 (<code>.?</code>) for any claim other than <code>sub</code>, so that an AS that does not mint the
-claim produces an absent value rather than a mapping error.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+claim produces an absent value rather than a mapping error.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="enrichment">
-<section id="section-3.4">
+<section id="section-3.6">
         <h3 id="name-enrichment">
-<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-enrichment" class="section-name selfRef">Enrichment</a>
+<a href="#section-3.6" class="section-number selfRef">3.6. </a><a href="#name-enrichment" class="section-name selfRef">Enrichment</a>
         </h3>
-<p id="section-3.4-1"><span><a href="https://rfc-editor.org/rfc/rfc9396#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> allows an AS to enrich an entry with values the user
+<p id="section-3.6-1"><span><a href="https://rfc-editor.org/rfc/rfc9396#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> allows an AS to enrich an entry with values the user
 selects during the interaction, such as a specific record. At the Issuance PEP,
 <code>detail</code> MUST be the entry after enrichment. A mapping that selects a member
 the client did not send, such as <code>identifier</code>, would otherwise fail on every
-request from a client that relies on enrichment.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+request from a client that relies on enrichment.<a href="#section-3.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1728,6 +1856,16 @@ place is a mapping error, as Section 2.6 of <span>[<a href="#COAZFW" class="cite
 </li>
       </ul>
 <p id="section-5-3">Any other envelope key is a mapping error.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">This binding permits <code>for_each</code> in an entry of an <code>evaluations</code> array, as
+Section 2.7.1 of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> defines it, for a cell that needs one decision per
+element of a list (<a href="#ex-patients" class="auto internal xref">Section 8.3</a>). Each PEP MUST be configured with a
+maximum number of evaluations per cell. At the Issuance PEP, the evaluations a
+cell produces also count toward any limit it applies to the batch under
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">A cell is permitted only if every evaluation its mapping produces is a permit,
+so with <code>for_each</code> one denied element refuses the whole cell. A type for which
+a denied element should instead narrow the grant declares a cell axis
+(<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="operations">
 <section id="section-5.1">
         <h3 id="name-operations-in-scope">
@@ -1765,6 +1903,13 @@ the object describing that type:<a href="#section-6-1" class="pilcrow">¶</a></p
         <dd style="margin-left: 1.5em" id="section-6-2.2">
           <p id="section-6-2.2.1">OPTIONAL. A COAZ mapping, as defined by <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> and constrained by this
 binding, for entries of this type.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-2.3">
+<code>authzen_cells</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-6-2.4">
+          <p id="section-6-2.4.1">OPTIONAL. A cell axis for entries of this type (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>). It can be
+declared with or without <code>authzen_mapping</code>.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1833,7 +1978,7 @@ datatype into an action name (a <code>datatypes</code> value containing a colon)
 <code>cell.name</code> is the action alone.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">The default asks about the location, so it aligns the two enforcement points
 at the level of the class of resource only. A type that needs the RS to ask
-about a specific resource declares a mapping (<a href="#granularity" class="auto internal xref">Section 8.3</a>).<a href="#section-7-4" class="pilcrow">¶</a></p>
+about a specific resource declares a mapping (<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="declared-mappings">
@@ -1971,18 +2116,148 @@ that action and asks two questions:<a href="#section-8.2-1" class="pilcrow">¶</
 </div>
 </section>
 </div>
-<div id="granularity">
+<div id="ex-patients">
 <section id="section-8.3">
-        <h3 id="name-class-and-instance">
-<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-class-and-instance" class="section-name selfRef">Class and Instance</a>
+        <h3 id="name-one-decision-per-element-de">
+<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-one-decision-per-element-de" class="section-name selfRef">One Decision per Element, Decided Whole</a>
         </h3>
-<p id="section-8.3-1">The <code>customer_information</code> type of RFC 9396 Figure 5, with <code>identifier</code>
-allowed. A client requesting a standing grant sends no <code>identifier</code>; a call to
-<code>GET /customers/c-77/contacts</code> names one. The mapping asks about the
-collection in the first case and about the customer in the second:<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<span id="name-one-mapping-two-levels-of-d"></span><div id="fig-class-instance">
+<p id="section-8.3-1">A type that lists the units a practitioner needs access to, one decision per
+unit. Its shape follows the <code>patients</code> array of the HelseID trust framework
+type in Appendix A of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>; the action name and resource type are
+illustrative. The mapping uses <code>for_each</code>, so the cell is permitted only if
+every unit is:<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+<span id="name-a-declared-mapping-using-fo"></span><div id="fig-patients">
 <figure id="figure-5">
           <div class="lang-json sourcecode" id="section-8.3-2.1">
+<pre>
+{
+ "evaluations": {
+  "context": { "agent": "$token.?client_id" },
+  "evaluations": [
+   {
+    "for_each": "$detail.patients",
+    "action": { "name": "access" },
+    "resource": {
+     "type": "department",
+     "id": "$item.department.id",
+     "properties": {
+      "point_of_care": "$item.point_of_care.id"
+     }
+    }
+   }
+  ]
+ }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-a-declared-mapping-using-fo" class="selfRef">A declared mapping using for_each</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.3-3">Declaring <code>"authzen_cells": {"items": "patients"}</code> instead, with the same
+mapping written without <code>for_each</code> and with <code>cell.item</code> in place of <code>item</code>,
+makes a denied unit narrow the entry rather than refuse it. Which is right is
+the type definer's decision: it depends on whether access to fewer units is
+still a grant the client can use.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ex-files">
+<section id="section-8.4">
+        <h3 id="name-files">
+<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-files" class="section-name selfRef">Files</a>
+        </h3>
+<p id="section-8.4-1">The <code>files</code> type of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> Figure 4, whose multiplicity
+is in <code>permissions</code>. The type declares a cell axis and no mapping:<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+<span id="name-the-authzen_cells-member-fo"></span><div id="fig-files-axis">
+<figure id="figure-6">
+          <div class="lang-json sourcecode" id="section-8.4-2.1">
+<pre>
+{
+  "items": "permissions",
+  "location": "path",
+  "actions": "access"
+}
+</pre>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-the-authzen_cells-member-fo" class="selfRef">The authzen_cells member for the files type</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.4-3">For the Figure 4 entry, the Issuance PEP forms three cells, and the default
+mapping turns each into one evaluation:<a href="#section-8.4-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">cell.location</th>
+              <th class="text-left" rowspan="1" colspan="1">cell.action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>read</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A/X</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>read</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A/X</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>write</code>
+</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-8.4-5">If the PDP denies <code>write</code> on <code>/myfiles/A/X</code>, the entry is reassembled
+(<a href="#reassembly" class="auto internal xref">Section 3.3</a>) and granted as:<a href="#section-8.4-5" class="pilcrow">¶</a></p>
+<span id="name-the-files-entry-after-one-d"></span><div id="fig-files-granted">
+<figure id="figure-7">
+          <div class="lang-json sourcecode" id="section-8.4-6.1">
+<pre>
+{
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read"] }
+  ]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-the-files-entry-after-one-d" class="selfRef">The files entry after one denied cell</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.4-7">A call that writes <code>/myfiles/A/X</code> with that token is projected onto an entry
+whose one element is <code>{"path": "/myfiles/A/X", "access": ["write"]}</code>. No
+granted element covers it, so the Resource PEP refuses it, and may remediate
+with that entry.<a href="#section-8.4-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="granularity">
+<section id="section-8.5">
+        <h3 id="name-class-and-instance">
+<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-class-and-instance" class="section-name selfRef">Class and Instance</a>
+        </h3>
+<p id="section-8.5-1">The <code>customer_information</code> type of RFC 9396 Figure 5, with <code>identifier</code>
+allowed. A client requesting a standing grant sends no <code>identifier</code>; a call to
+<code>GET /customers/c-77/contacts</code> names one. The mapping asks about the
+collection in the first case and about the customer in the second:<a href="#section-8.5-1" class="pilcrow">¶</a></p>
+<span id="name-one-mapping-two-levels-of-d"></span><div id="fig-class-instance">
+<figure id="figure-8">
+          <div class="lang-json sourcecode" id="section-8.5-2.1">
 <pre>
 {
  "evaluation": {
@@ -1997,11 +2272,11 @@ collection in the first case and about the customer in the second:<a href="#sect
 }
 </pre>
 </div>
-<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
 <a href="#name-one-mapping-two-levels-of-d" class="selfRef">One mapping, two levels of detail</a>
           </figcaption></figure>
 </div>
-<p id="section-8.3-3">At issuance the PDP is asked <code>read:contacts</code> on
+<p id="section-8.5-3">At issuance the PDP is asked <code>read:contacts</code> on
 <code>customer_information:https://example.com/customers</code>, which today's policy may
 answer by role. At the RS it is asked <code>read:contacts</code> on <code>customer:c-77</code>, which
 a policy may answer by the subject's relationship to that customer. The policy
@@ -2009,30 +2284,30 @@ can move from the first answer to the second without either enforcement point
 changing, because the RS was asking about the instance all along. A PDP that
 does not hold the relation between a customer and the collection can be given
 it by the mapping, as a resource property set only when <code>identifier</code> is
-present.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
-<p id="section-8.3-4">A token granted on the class does not cover every instance. A call about a
+present.<a href="#section-8.5-3" class="pilcrow">¶</a></p>
+<p id="section-8.5-4">A token granted on the class does not cover every instance. A call about a
 customer the subject has no relationship with is refused by the Resource PEP's
 own evaluation, even though the token covers the call. When an RS remediates a
-refused call (<a href="#projection" class="auto internal xref">Section 3.2</a>), the entry carries the <code>identifier</code>, and the AS
-asks about the instance as well.<a href="#section-8.3-4" class="pilcrow">¶</a></p>
+refused call (<a href="#projection" class="auto internal xref">Section 3.4</a>), the entry carries the <code>identifier</code>, and the AS
+asks about the instance as well.<a href="#section-8.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="mcp-tools">
-<section id="section-8.4">
+<section id="section-8.6">
         <h3 id="name-mcp-tools-as-authorization-">
-<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-mcp-tools-as-authorization-" class="section-name selfRef">MCP Tools as Authorization Details Types</a>
+<a href="#section-8.6" class="section-number selfRef">8.6. </a><a href="#name-mcp-tools-as-authorization-" class="section-name selfRef">MCP Tools as Authorization Details Types</a>
         </h3>
-<p id="section-8.4-1">An MCP tool can be used as an authorization details type: its <code>type</code> is a URI
+<p id="section-8.6-1">An MCP tool can be used as an authorization details type: its <code>type</code> is a URI
 naming the tool, its members are the tool's arguments, and its schema is the
 tool's input schema. If that input schema carries a COAZ-MCP <code>x-authzen-mapping</code>,
 step 2 of <a href="#declaring" class="auto internal xref">Section 6</a> selects it, and the <code>params</code> variable lets it run
 unchanged: <code>params.arguments</code> is the entry at the Issuance PEP and the
 <code>tools/call</code> arguments at an MCP gateway, and <code>token.sub</code> is the authenticated
-subject at both.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
-<p id="section-8.4-2">An MCP gateway that refuses a <code>tools/call</code> can therefore remediate with an
+subject at both.<a href="#section-8.6-1" class="pilcrow">¶</a></p>
+<p id="section-8.6-2">An MCP gateway that refuses a <code>tools/call</code> can therefore remediate with an
 entry built from the call's arguments, and the AS evaluates, at issuance, the
 call the gateway will see on retry. This gives issuance a decision on the
-concrete arguments of a specific call, which it otherwise does not have.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+concrete arguments of a specific call, which it otherwise does not have.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2051,13 +2326,14 @@ concrete arguments of a specific call, which it otherwise does not have.<a href=
 <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, it MUST, for each entry:<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-9.1-2">
 <li id="section-9.1-2.1">
-            <p id="section-9.1-2.1.1">Apply any enrichment (<a href="#enrichment" class="auto internal xref">Section 3.4</a>).<a href="#section-9.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-9.1-2.1.1">Apply any enrichment (<a href="#enrichment" class="auto internal xref">Section 3.6</a>).<a href="#section-9.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.1-2.2">
             <p id="section-9.1-2.2.1">Select the type's mapping (<a href="#declaring" class="auto internal xref">Section 6</a>).<a href="#section-9.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.1-2.3">
-            <p id="section-9.1-2.3.1">Form the entry's cells (<a href="#cells" class="auto internal xref">Section 3.1</a>).<a href="#section-9.1-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-9.1-2.3.1">Form the entry's cells (<a href="#cells" class="auto internal xref">Section 3.1</a>), or, for a type that declares a cell
+axis, as <a href="#cell-axis" class="auto internal xref">Section 3.2</a> defines.<a href="#section-9.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.1-2.4">
             <p id="section-9.1-2.4.1">For each cell, populate the input variables (<a href="#information-model" class="auto internal xref">Section 3</a>),
@@ -2068,9 +2344,10 @@ place of the evaluation <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a
         </ol>
 <p id="section-9.1-3">The AS then sends the batch, including the gate tuples <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines,
 and composes the result as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines, treating a cell as permitted
-only if every evaluation the mapping produced for it is a permit. The response
-shaping, no-broadening, and structural-check rules of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are
-unchanged.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
+only if every evaluation the mapping produced for it is a permit. An entry of a
+type that declares a cell axis is reassembled as <a href="#reassembly" class="auto internal xref">Section 3.3</a> defines. The
+response shaping and no-broadening rules of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are unchanged, and
+its structural check is unchanged except as <a href="#reassembly" class="auto internal xref">Section 3.3</a> adds to it.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="resource-pep">
@@ -2084,7 +2361,7 @@ unchanged.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
             <p id="section-9.2-2.1.1">Validate the access token as it otherwise would.<a href="#section-9.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.2-2.2">
-            <p id="section-9.2-2.2.1">Project the call onto an entry and a cell (<a href="#projection" class="auto internal xref">Section 3.2</a>).<a href="#section-9.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-9.2-2.2.1">Project the call onto an entry and a cell (<a href="#projection" class="auto internal xref">Section 3.4</a>).<a href="#section-9.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.2-2.3">
             <p id="section-9.2-2.3.1">Determine whether the token's <code>authorization_details</code> cover the projection,
@@ -2119,8 +2396,8 @@ issuance; it is not evidence that the call, as made, is permitted now.<a href="#
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-error-handling" class="section-name selfRef">Error Handling</a>
       </h2>
 <p id="section-10-1">The framework's three categories are reported as follows.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-        <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-4">
+        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Category</th>
@@ -2166,8 +2443,8 @@ PDP reasons.<a href="#section-10-4" class="pilcrow">¶</a></p>
 <a href="#section-11" class="section-number selfRef">11. </a><a href="#name-guidance-for-mapping-author" class="section-name selfRef">Guidance for Mapping Authors</a>
       </h2>
 <p id="section-11-1">This section is non-normative.<a href="#section-11-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-5">
+        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">The member is</th>
@@ -2420,8 +2697,10 @@ can be used unchanged.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
         </h3>
 <p id="appendix-A.2-1"><span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines the issuance decision this binding plugs into: the batch,
 the gate tuples, the cell decomposition, and how decisions shape the token.
-This binding replaces only the per-cell projection, and only for types that
-declare a mapping. Its default mapping is that projection.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+This binding replaces the per-cell projection for types that declare a
+mapping; its default mapping is that projection. For types that declare a cell
+axis, it also replaces the decomposition and the reassembly of an entry, and
+adds to the structural check.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="oauth-20-rar-metadata-and-error-remediation">
@@ -2468,11 +2747,12 @@ would share a type and differ only by identifier.<a href="#appendix-B-2.1.1" cla
 <code>authzen_mapping</code> has no registered home. (<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-B-2.3">
-          <p id="appendix-B-2.3.1">A type that carries its multiplicity in a type-specific array (<span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>,
-Figure 4) cannot be decomposed: the framework forbids an expression from
-setting the number of decisions, and even a binding-defined fan-out would
-leave the AS unable to rebuild a narrower array from the permitted items
-without knowing the type. (<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-2.3.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
+has been proposed but not yet merged
+(<a href="https://github.com/openid/authzen/pull/810">openid/authzen#810</a>). A
+cell axis (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>) replaces the decomposition and reassembly that
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines for an entry, and <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does not yet say that a
+binding may do so. (<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-B-2.4">
           <p id="appendix-B-2.4.1">Should the mapping be able to name the claims it requires of the
