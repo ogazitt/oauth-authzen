@@ -402,10 +402,19 @@ Table of Contents
    Each value is a member name, not a path or an expression.
 
    For each element, in order, the AS forms one cell for each
-   combination of a location and an action, taking each from the element
-   where it is declared and from the entry where it is not.  Datatypes,
-   if the entry has any, come from the entry as usual. cell.item holds
-   the element, so a declared mapping can read members of it that
+   combination of a location and an action:
+
+   *  The location is the element's location member if location is
+      declared.  If it is not, the AS uses the entry's locations.
+
+   *  The actions are the element's actions member if actions is
+      declared.  If it is not, the AS uses the entry's actions.
+
+   *  Datatypes, if the entry has any, come from the entry as usual.
+
+   For the files entry above, that gives three cells: (/myfiles/A,
+   read), (/myfiles/A/X, read), and (/myfiles/A/X, write). cell.item
+   holds the element, so a declared mapping can read members of it that
    authzen_cells does not name.  The default mapping needs nothing more
    than cell.location and cell.name, so a type like files needs no
    declared mapping.

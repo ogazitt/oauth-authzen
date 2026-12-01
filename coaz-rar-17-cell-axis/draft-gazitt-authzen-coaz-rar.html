@@ -1734,29 +1734,42 @@ are used, as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> f
 </dl>
 <p id="section-3.2-9">Each value is a member name, not a path or an expression.<a href="#section-3.2-9" class="pilcrow">¶</a></p>
 <p id="section-3.2-10">For each element, in order, the AS forms one cell for each combination of a
-location and an action, taking each from the element where it is declared
-and from the entry where it is not. Datatypes, if the entry has any, come
-from the entry as usual. <code>cell.item</code> holds the element, so a declared
-mapping can read members of it that <code>authzen_cells</code> does not name. The
-default mapping needs nothing more than <code>cell.location</code> and <code>cell.name</code>, so a
-type like <code>files</code> needs no declared mapping.<a href="#section-3.2-10" class="pilcrow">¶</a></p>
-<p id="section-3.2-11">The following are mapping errors (<a href="#errors" class="auto internal xref">Section 10</a>):<a href="#section-3.2-11" class="pilcrow">¶</a></p>
+location and an action:<a href="#section-3.2-10" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.2-12.1">
-            <p id="section-3.2-12.1.1"><code>items</code> is missing from the entry, is not an array, or is empty.<a href="#section-3.2-12.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.2-11.1">
+            <p id="section-3.2-11.1.1">The location is the element's <code>location</code> member if <code>location</code> is
+declared. If it is not, the AS uses the entry's locations.<a href="#section-3.2-11.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.2-12.2">
-            <p id="section-3.2-12.2.1">An element is missing a declared member, or holds the wrong type there.<a href="#section-3.2-12.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.2-11.2">
+            <p id="section-3.2-11.2.1">The actions are the element's <code>actions</code> member if <code>actions</code> is declared.
+If it is not, the AS uses the entry's actions.<a href="#section-3.2-11.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-11.3">
+            <p id="section-3.2-11.3.1">Datatypes, if the entry has any, come from the entry as usual.<a href="#section-3.2-11.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.2-13">The AS MUST limit the number of cells it forms for one entry, and MUST reject
+<p id="section-3.2-12">For the <code>files</code> entry above, that gives three cells: (<code>/myfiles/A</code>,
+<code>read</code>), (<code>/myfiles/A/X</code>, <code>read</code>), and (<code>/myfiles/A/X</code>, <code>write</code>). <code>cell.item</code> holds the element, so a declared
+mapping can read members of it that <code>authzen_cells</code> does not name. The
+default mapping needs nothing more than <code>cell.location</code> and <code>cell.name</code>, so a
+type like <code>files</code> needs no declared mapping.<a href="#section-3.2-12" class="pilcrow">¶</a></p>
+<p id="section-3.2-13">The following are mapping errors (<a href="#errors" class="auto internal xref">Section 10</a>):<a href="#section-3.2-13" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.2-14.1">
+            <p id="section-3.2-14.1.1"><code>items</code> is missing from the entry, is not an array, or is empty.<a href="#section-3.2-14.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-14.2">
+            <p id="section-3.2-14.2.1">An element is missing a declared member, or holds the wrong type there.<a href="#section-3.2-14.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.2-15">The AS MUST limit the number of cells it forms for one entry, and MUST reject
 an entry over that limit with <code>invalid_authorization_details</code> before asking
-the PDP, for the reasons <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> gives under Request Amplification.<a href="#section-3.2-13" class="pilcrow">¶</a></p>
-<p id="section-3.2-14">Only declare <code>authzen_cells</code> if removing things from the list makes the
+the PDP, for the reasons <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> gives under Request Amplification.<a href="#section-3.2-15" class="pilcrow">¶</a></p>
+<p id="section-3.2-16">Only declare <code>authzen_cells</code> if removing things from the list makes the
 grant smaller. That is true for files. It is not true for a bulk payment,
 where removing a line changes the payment, or for a list of required
 approvers, where removing one makes the grant bigger. Types like those do not
-declare it, and are granted all or nothing.<a href="#section-3.2-14" class="pilcrow">¶</a></p>
+declare it, and are granted all or nothing.<a href="#section-3.2-16" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="reassembly">
