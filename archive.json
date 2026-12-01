@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-03T06:00:03.981167+00:00",
+  "timestamp": "2026-12-01T15:15:48.204650+00:00",
   "repo": "ogazitt/oauth-authzen",
   "labels": [
     {
@@ -575,6 +575,32 @@
       "mergeCommit": {
         "oid": "30adbe09467183cd262f036b096ecafdb4990304"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 21,
+      "id": "PR_kwDOTnp6ss8AAAABTGP-Ag",
+      "title": "COAZ-RAR: for_each and a declared cell axis (#17)",
+      "url": "https://github.com/ogazitt/oauth-authzen/pull/21",
+      "state": "OPEN",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "First pass at #17, for review. Permits `for_each` (openid/authzen#810) for a cell that needs one decision per element and is decided whole, and adds `authzen_cells`, which lets a type declare a type-specific array as its cell axis so that a denied element narrows the grant. Adds the Files (RFC 9396 Figure 4) and patients examples.\n\nDraft: the wording will be simplified and the axis generalized in follow-up commits.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)",
+      "createdAt": "2026-12-01T00:47:45Z",
+      "updatedAt": "2026-12-01T00:47:45Z",
+      "baseRepository": "ogazitt/oauth-authzen",
+      "baseRefName": "main",
+      "baseRefOid": "30adbe09467183cd262f036b096ecafdb4990304",
+      "headRepository": "ogazitt/oauth-authzen",
+      "headRefName": "coaz-rar-17-cell-axis",
+      "headRefOid": "1a8c671ab4e4ba0a8a840fb067eb84b592fbf44d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
