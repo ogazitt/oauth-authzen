@@ -1186,6 +1186,7 @@ an issue in the editor's repository.
    into cells and narrows it, which depends on a change to {{ISSUANCE}}
    that lets a binding do so
    ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
+   ([#25](https://github.com/ogazitt/oauth-authzen/issues/25))
 
 3. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
