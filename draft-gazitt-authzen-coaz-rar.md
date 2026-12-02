@@ -635,9 +635,13 @@ The subject and the top-level context are supplied by the AS, as
 compound a datatype into an action name (a `datatypes` value containing a
 colon), `cell.name` is the action alone.
 
-The default asks about the location, not about a specific resource. A type
-whose decisions depend on a specific resource declares a mapping
-({{granularity}}).
+The default asks about the location, not about a specific resource, even
+when the entry has an `identifier`. Using `identifier` as `resource.id` would
+give a collection and its members the same `resource.type`, would drop the
+location from the question, and would make the default differ from the
+per-cell mapping of {{ISSUANCE}}. A type whose decisions depend on a
+specific resource declares a mapping instead, which can give the resource
+its own type ({{granularity}}).
 
 # Declared Mappings {#declared-mappings}
 
@@ -1158,17 +1162,7 @@ combinations conforms.
 This section is to be removed before publication. Each item is tracked as
 an issue in the editor's repository.
 
-1. Should the default mapping use `identifier` as `resource.id` when it is
-   present? ([#15](https://github.com/ogazitt/oauth-authzen/issues/15))
-   Types built only from common data fields would then get instance-level
-   questions without a declared mapping. But the default can only use the
-   type as `resource.type`, so a collection and its members would share a
-   type and differ only by identifier, and the default is the per-cell
-   mapping of {{ISSUANCE}}, which would have to change too.
-   **Proposed resolution:** no change. A type that needs instance-level
-   questions declares a short mapping, as {{granularity}} shows.
-
-2. {{RARMETA}} has no extension point for type metadata members, so
+1. {{RARMETA}} has no extension point for type metadata members, so
    `authzen_mapping` and `authzen_cells` have no registered home.
    ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
    Carrying the mapping in the type's `schema` instead was dropped for the
@@ -1177,7 +1171,7 @@ an issue in the editor's repository.
    members and a rule that a consumer ignores members it does not
    understand, and register both members there ({{iana-considerations}}).
 
-3. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
+2. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
    ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
    `authzen_cells` ({{lists}}) changes how {{ISSUANCE}} splits an entry
@@ -1185,7 +1179,7 @@ an issue in the editor's repository.
    that lets a binding do so
    ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
 
-4. Should the mapping be able to name the claims it requires of the
+3. Should the mapping be able to name the claims it requires of the
    prospective token, instead of relying on optional selection?
    ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
    **Proposed resolution:** no. Every mapping uses optional selection for
@@ -1193,7 +1187,7 @@ an issue in the editor's repository.
    ({{prospective-token}}), which needs no new member and no negotiation
    between a type definer and an AS.
 
-5. `authzen_cells` narrows one level down ({{lists}}). Is there a
+4. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
    of the options listed there serves?
    ([#22](https://github.com/ogazitt/oauth-authzen/issues/22))
