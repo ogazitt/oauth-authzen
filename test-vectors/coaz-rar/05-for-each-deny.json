@@ -1,0 +1,123 @@
+{
+  "name": "05-for-each-deny",
+  "description": "The same for_each, with one unit denied. The entry is decided whole, so it is refused.",
+  "sections": [
+    "Mapping Envelopes",
+    "One Decision per Element, Decided Whole"
+  ],
+  "type_metadata": {
+    "nhn:tillitsrammeverk:parameters": {
+      "authzen_mapping": {
+        "evaluations": {
+          "context": {
+            "agent": "$token.?client_id"
+          },
+          "evaluations": [
+            {
+              "action": {
+                "name": "access"
+              },
+              "for_each": "$detail.patients",
+              "resource": {
+                "id": "$item.department.id",
+                "properties": {
+                  "point_of_care": "$item.point_of_care.id"
+                },
+                "type": "department"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://helseid.example"
+  ],
+  "prospective_token": {
+    "aud": "https://helseid.example",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "patients": [
+        {
+          "department": {
+            "id": "D-12",
+            "system": "urn:example"
+          },
+          "point_of_care": {
+            "id": "4001",
+            "system": "urn:example"
+          }
+        },
+        {
+          "department": {
+            "id": "D-31",
+            "system": "urn:example"
+          },
+          "point_of_care": {
+            "id": "4001",
+            "system": "urn:example"
+          }
+        }
+      ],
+      "type": "nhn:tillitsrammeverk:parameters"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "authorization_detail",
+        "location": "https://helseid.example",
+        "name": "authorization_detail"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "access"
+          },
+          "resource": {
+            "id": "D-12",
+            "properties": {
+              "point_of_care": "4001"
+            },
+            "type": "department"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        },
+        {
+          "action": {
+            "name": "access"
+          },
+          "resource": {
+            "id": "D-31",
+            "properties": {
+              "point_of_care": "4001"
+            },
+            "type": "department"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        true,
+        false
+      ]
+    }
+  ],
+  "result": {
+    "error": "invalid_authorization_details",
+    "pdp_called": true
+  }
+}

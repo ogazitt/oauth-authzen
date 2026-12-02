@@ -1,0 +1,55 @@
+{
+  "name": "14-cells-over-limit",
+  "description": "Figure 4 forms three cells; the AS's limit is two. Rejected before the PDP is asked.",
+  "sections": [
+    "Lists of Permissions"
+  ],
+  "type_metadata": {
+    "https://scheme.example.org/files": {
+      "authzen_cells": {
+        "actions": "access",
+        "items": "permissions",
+        "locations": "path"
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 2,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://example.com/files"
+  ],
+  "prospective_token": {
+    "aud": "https://example.com/files",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "locations": [
+        "https://example.com/files"
+      ],
+      "permissions": [
+        {
+          "access": [
+            "read"
+          ],
+          "path": "/myfiles/A"
+        },
+        {
+          "access": [
+            "read",
+            "write"
+          ],
+          "path": "/myfiles/A/X"
+        }
+      ],
+      "type": "https://scheme.example.org/files"
+    }
+  ],
+  "result": {
+    "error": "invalid_authorization_details",
+    "pdp_called": false
+  }
+}

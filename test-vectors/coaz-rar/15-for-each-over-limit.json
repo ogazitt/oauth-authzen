@@ -1,0 +1,76 @@
+{
+  "name": "15-for-each-over-limit",
+  "description": "for_each over two units; the AS's limit is one evaluation per cell. Mapping error; the PDP is not called.",
+  "sections": [
+    "Mapping Envelopes"
+  ],
+  "type_metadata": {
+    "nhn:tillitsrammeverk:parameters": {
+      "authzen_mapping": {
+        "evaluations": {
+          "context": {
+            "agent": "$token.?client_id"
+          },
+          "evaluations": [
+            {
+              "action": {
+                "name": "access"
+              },
+              "for_each": "$detail.patients",
+              "resource": {
+                "id": "$item.department.id",
+                "properties": {
+                  "point_of_care": "$item.point_of_care.id"
+                },
+                "type": "department"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 1
+  },
+  "targets": [
+    "https://helseid.example"
+  ],
+  "prospective_token": {
+    "aud": "https://helseid.example",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "patients": [
+        {
+          "department": {
+            "id": "D-12",
+            "system": "urn:example"
+          },
+          "point_of_care": {
+            "id": "4001",
+            "system": "urn:example"
+          }
+        },
+        {
+          "department": {
+            "id": "D-31",
+            "system": "urn:example"
+          },
+          "point_of_care": {
+            "id": "4001",
+            "system": "urn:example"
+          }
+        }
+      ],
+      "type": "nhn:tillitsrammeverk:parameters"
+    }
+  ],
+  "result": {
+    "error": "invalid_authorization_details",
+    "pdp_called": false
+  }
+}

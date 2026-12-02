@@ -1,0 +1,90 @@
+{
+  "name": "11-mcp-tool",
+  "description": "An MCP tool adopted as a type. params.name is the tool's name and params.arguments is the entry without type.",
+  "sections": [
+    "Information Model",
+    "MCP Tools as Authorization Details Types"
+  ],
+  "type_metadata": {
+    "https://mcp.bank.example/tools/send_payment": {
+      "authzen_mapping": {
+        "evaluation": {
+          "action": {
+            "name": "$params.name",
+            "properties": {
+              "amount": "$params.arguments.amount",
+              "currency": "$params.arguments.currency"
+            }
+          },
+          "resource": {
+            "id": "$params.arguments.to_account",
+            "type": "account"
+          }
+        }
+      }
+    }
+  },
+  "adopted_mcp_tool": {
+    "https://mcp.bank.example/tools/send_payment": "send_payment"
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://mcp.bank.example/mcp"
+  ],
+  "prospective_token": {
+    "aud": "https://mcp.bank.example/mcp",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "amount": 250,
+      "currency": "USD",
+      "from_account": "ACC-001",
+      "to_account": "B9",
+      "type": "https://mcp.bank.example/tools/send_payment"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "authorization_detail",
+        "location": "https://mcp.bank.example/mcp",
+        "name": "authorization_detail"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "send_payment",
+            "properties": {
+              "amount": 250,
+              "currency": "USD"
+            }
+          },
+          "resource": {
+            "id": "B9",
+            "type": "account"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "amount": 250,
+        "currency": "USD",
+        "from_account": "ACC-001",
+        "to_account": "B9",
+        "type": "https://mcp.bank.example/tools/send_payment"
+      }
+    ]
+  }
+}

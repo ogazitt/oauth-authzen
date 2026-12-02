@@ -1,0 +1,126 @@
+{
+  "name": "03-two-decisions-per-cell",
+  "description": "A type with no common data fields: one cell, two evaluations. The payee is denied, so the cell and the entry are refused.",
+  "sections": [
+    "Mapping Envelopes",
+    "Two Decisions per Cell"
+  ],
+  "type_metadata": {
+    "https://scheme.example.org/instant_transfer": {
+      "authzen_mapping": {
+        "evaluations": {
+          "context": {
+            "agent": "$token.?client_id"
+          },
+          "evaluations": [
+            {
+              "action": {
+                "name": "debit",
+                "properties": {
+                  "amount": "$detail.instructed_amount.amount",
+                  "currency": "$detail.instructed_amount.currency"
+                }
+              },
+              "resource": {
+                "id": "$detail.debtor_account.account_id",
+                "type": "account"
+              }
+            },
+            {
+              "action": {
+                "name": "pay",
+                "properties": {
+                  "amount": "$detail.instructed_amount.amount",
+                  "currency": "$detail.instructed_amount.currency"
+                }
+              },
+              "resource": {
+                "id": "$detail.creditor_account.pix_key",
+                "type": "pix_key"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://bank.example"
+  ],
+  "prospective_token": {
+    "aud": "https://bank.example",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "creditor_account": {
+        "pix_key": "merchant@example.com"
+      },
+      "debtor_account": {
+        "account_id": "acc-7731"
+      },
+      "instructed_amount": {
+        "amount": "250.00",
+        "currency": "BRL"
+      },
+      "type": "https://scheme.example.org/instant_transfer"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "authorization_detail",
+        "location": "https://bank.example",
+        "name": "authorization_detail"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "debit",
+            "properties": {
+              "amount": "250.00",
+              "currency": "BRL"
+            }
+          },
+          "resource": {
+            "id": "acc-7731",
+            "type": "account"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        },
+        {
+          "action": {
+            "name": "pay",
+            "properties": {
+              "amount": "250.00",
+              "currency": "BRL"
+            }
+          },
+          "resource": {
+            "id": "merchant@example.com",
+            "type": "pix_key"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        true,
+        false
+      ]
+    }
+  ],
+  "result": {
+    "error": "invalid_authorization_details",
+    "pdp_called": true
+  }
+}

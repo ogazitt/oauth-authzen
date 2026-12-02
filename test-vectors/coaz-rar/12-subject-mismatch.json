@@ -1,0 +1,54 @@
+{
+  "name": "12-subject-mismatch",
+  "description": "A declared mapping sets subject.id to something other than the subject-identity claim. Mapping error; the PDP is not called.",
+  "sections": [
+    "Declared Mappings"
+  ],
+  "type_metadata": {
+    "https://scheme.example.org/reports": {
+      "authzen_mapping": {
+        "evaluation": {
+          "action": {
+            "name": "$cell.action"
+          },
+          "resource": {
+            "id": "$cell.location",
+            "type": "report"
+          },
+          "subject": {
+            "id": "$detail.owner",
+            "type": "user"
+          }
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://reports.example"
+  ],
+  "prospective_token": {
+    "aud": "https://reports.example",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "actions": [
+        "read"
+      ],
+      "locations": [
+        "https://reports.example/q3"
+      ],
+      "owner": "mallory",
+      "type": "https://scheme.example.org/reports"
+    }
+  ],
+  "result": {
+    "error": "invalid_authorization_details",
+    "pdp_called": false
+  }
+}

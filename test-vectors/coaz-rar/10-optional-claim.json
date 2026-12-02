@@ -1,0 +1,89 @@
+{
+  "name": "10-optional-claim",
+  "description": "The mapping reads a claim the AS does not mint, with optional selection, so the member is omitted rather than failing.",
+  "sections": [
+    "The Prospective Token"
+  ],
+  "type_metadata": {
+    "https://scheme.example.org/reports": {
+      "authzen_mapping": {
+        "evaluation": {
+          "action": {
+            "name": "$cell.action"
+          },
+          "context": {
+            "agent": "$token.?client_id",
+            "roles": "$token.?roles"
+          },
+          "resource": {
+            "id": "$cell.location",
+            "type": "report"
+          }
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://reports.example"
+  ],
+  "prospective_token": {
+    "aud": "https://reports.example",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "actions": [
+        "read"
+      ],
+      "locations": [
+        "https://reports.example/q3"
+      ],
+      "type": "https://scheme.example.org/reports"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "location": "https://reports.example/q3",
+        "name": "read"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read"
+          },
+          "resource": {
+            "id": "https://reports.example/q3",
+            "type": "report"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "actions": [
+          "read"
+        ],
+        "locations": [
+          "https://reports.example/q3"
+        ],
+        "type": "https://scheme.example.org/reports"
+      }
+    ]
+  }
+}

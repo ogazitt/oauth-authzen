@@ -1,0 +1,201 @@
+{
+  "name": "07-cells-split",
+  "description": "An element names two arrays. write on /b is denied; the survivors are not every combination, so the element is split in two.",
+  "sections": [
+    "Narrowing a List"
+  ],
+  "type_metadata": {
+    "https://scheme.example.org/grants": {
+      "authzen_cells": {
+        "actions": "access",
+        "items": "grants",
+        "locations": "paths"
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://example.com/files"
+  ],
+  "prospective_token": {
+    "aud": "https://example.com/files",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "grants": [
+        {
+          "access": [
+            "read",
+            "write"
+          ],
+          "paths": [
+            "/a",
+            "/b"
+          ]
+        }
+      ],
+      "type": "https://scheme.example.org/grants"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "item": {
+          "access": [
+            "read",
+            "write"
+          ],
+          "paths": [
+            "/a",
+            "/b"
+          ]
+        },
+        "location": "/a",
+        "name": "read"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read"
+          },
+          "resource": {
+            "id": "/a",
+            "type": "https://scheme.example.org/grants"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "write",
+        "item": {
+          "access": [
+            "read",
+            "write"
+          ],
+          "paths": [
+            "/a",
+            "/b"
+          ]
+        },
+        "location": "/a",
+        "name": "write"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "write"
+          },
+          "resource": {
+            "id": "/a",
+            "type": "https://scheme.example.org/grants"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "item": {
+          "access": [
+            "read",
+            "write"
+          ],
+          "paths": [
+            "/a",
+            "/b"
+          ]
+        },
+        "location": "/b",
+        "name": "read"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read"
+          },
+          "resource": {
+            "id": "/b",
+            "type": "https://scheme.example.org/grants"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "write",
+        "item": {
+          "access": [
+            "read",
+            "write"
+          ],
+          "paths": [
+            "/a",
+            "/b"
+          ]
+        },
+        "location": "/b",
+        "name": "write"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "write"
+          },
+          "resource": {
+            "id": "/b",
+            "type": "https://scheme.example.org/grants"
+          }
+        }
+      ],
+      "decisions": [
+        false
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "grants": [
+          {
+            "access": [
+              "read",
+              "write"
+            ],
+            "paths": [
+              "/a"
+            ]
+          },
+          {
+            "access": [
+              "read"
+            ],
+            "paths": [
+              "/b"
+            ]
+          }
+        ],
+        "type": "https://scheme.example.org/grants"
+      }
+    ]
+  }
+}

@@ -635,9 +635,13 @@ The subject and the top-level context are supplied by the AS, as
 compound a datatype into an action name (a `datatypes` value containing a
 colon), `cell.name` is the action alone.
 
-The default asks about the location, not about a specific resource. A type
-whose decisions depend on a specific resource declares a mapping
-({{granularity}}).
+The default asks about the location, not about a specific resource, even
+when the entry has an `identifier`. Using `identifier` as `resource.id` would
+give a collection and its members the same `resource.type`, would drop the
+location from the question, and would make the default differ from the
+per-cell mapping of {{ISSUANCE}}. A type whose decisions depend on a
+specific resource declares a mapping instead, which can give the resource
+its own type ({{granularity}}).
 
 # Declared Mappings {#declared-mappings}
 
@@ -1102,8 +1106,8 @@ grant, being refused.
 This document has no IANA actions.
 
 {{RARMETA}} does not establish a registry for the members of an authorization
-details type metadata object. Should it establish one, `authzen_mapping`
-({{declaring}}) is a candidate for registration there.
+details type metadata object. Should it establish one, `authzen_mapping` and
+`authzen_cells` ({{declaring}}) are candidates for registration there.
 
 --- back
 
@@ -1139,32 +1143,51 @@ actions of a scope or authorization details type mean. That is information a
 PDP can use when answering; a mapping is how a PEP forms the question. The two
 are complementary and independent.
 
+# Test Vectors {#vectors}
+
+Test vectors for the AS side of this binding are published at
+<https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar>.
+Each gives an AS's adopted types metadata and a token request, and lists the
+cells of each entry, the evaluations each cell's mapping produces, the PDP's
+decision for each, and the resulting grant or error. The gate tuples and
+the top-level `subject` and `context` of {{ISSUANCE}} are left out.
+
+An AS conforms on a vector if it produces the listed cells and evaluations
+in order and, given the listed decisions, the listed result. Where an entry
+or element narrows into several, any split that holds exactly the same
+combinations conforms.
+
 # Open Issues
 
 This section is to be removed before publication. Each item is tracked as
 an issue in the editor's repository.
 
-1. Should the default mapping use `identifier` as `resource.id` when it is
-   present? ([#15](https://github.com/ogazitt/oauth-authzen/issues/15)) Types built only from common data fields would then get
-   instance-level questions at the RS without a declared mapping. The default
-   can only use the type as `resource.type`, so a collection and its members
-   would share a type and differ only by identifier.
+1. {{RARMETA}} has no extension point for type metadata members, so
+   `authzen_mapping` and `authzen_cells` have no registered home.
+   ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
+   Carrying the mapping in the type's `schema` instead was dropped for the
+   reason COAZ-MCP moved to `_meta` ({{declaring}}).
+   **Proposed resolution:** ask {{RARMETA}} for a registry of type metadata
+   members and a rule that a consumer ignores members it does not
+   understand, and register both members there ({{iana-considerations}}).
 
-2. {{RARMETA}} has no extension point for type metadata members, so
-   `authzen_mapping` has no registered home. ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
-
-3. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
+2. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
    ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
    `authzen_cells` ({{lists}}) changes how {{ISSUANCE}} splits an entry
-   into cells and narrows it, and {{ISSUANCE}} does not yet say that a
-   binding may do so. ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
+   into cells and narrows it, which depends on a change to {{ISSUANCE}}
+   that lets a binding do so
+   ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
 
-4. Should the mapping be able to name the claims it requires of the
+3. Should the mapping be able to name the claims it requires of the
    prospective token, instead of relying on optional selection?
    ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
+   **Proposed resolution:** no. Every mapping uses optional selection for
+   any claim other than the subject-identity claim
+   ({{prospective-token}}), which needs no new member and no negotiation
+   between a type definer and an AS.
 
-5. `authzen_cells` narrows one level down ({{lists}}). Is there a
+4. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
    of the options listed there serves?
    ([#22](https://github.com/ogazitt/oauth-authzen/issues/22))
@@ -1193,6 +1216,7 @@ remediation.
   `tools/call`; `subject.id` uses the subject-identity claim.
 * Requires optional selection for every token claim other than the
   subject-identity claim.
+* Adds test vectors for the AS ({{vectors}}).
 * Adds a worked example of the default mapping, and opens each example with
   the entry it is about.
 

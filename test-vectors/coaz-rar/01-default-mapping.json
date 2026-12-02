@@ -1,0 +1,162 @@
+{
+  "name": "01-default-mapping",
+  "description": "RFC 9396 Figure 5 with no declared mapping. Four cells; write:photos is denied, and the other three are granted as two entries.",
+  "sections": [
+    "Default Mapping",
+    "Cells"
+  ],
+  "type_metadata": {
+    "customer_information": {}
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://example.com/customers"
+  ],
+  "prospective_token": {
+    "aud": "https://example.com/customers",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "actions": [
+        "read",
+        "write"
+      ],
+      "datatypes": [
+        "contacts",
+        "photos"
+      ],
+      "locations": [
+        "https://example.com/customers"
+      ],
+      "type": "customer_information"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "datatype": "contacts",
+        "location": "https://example.com/customers",
+        "name": "read:contacts"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read:contacts"
+          },
+          "resource": {
+            "id": "https://example.com/customers",
+            "type": "customer_information"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "datatype": "photos",
+        "location": "https://example.com/customers",
+        "name": "read:photos"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read:photos"
+          },
+          "resource": {
+            "id": "https://example.com/customers",
+            "type": "customer_information"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "write",
+        "datatype": "contacts",
+        "location": "https://example.com/customers",
+        "name": "write:contacts"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "write:contacts"
+          },
+          "resource": {
+            "id": "https://example.com/customers",
+            "type": "customer_information"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "write",
+        "datatype": "photos",
+        "location": "https://example.com/customers",
+        "name": "write:photos"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "write:photos"
+          },
+          "resource": {
+            "id": "https://example.com/customers",
+            "type": "customer_information"
+          }
+        }
+      ],
+      "decisions": [
+        false
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "actions": [
+          "read"
+        ],
+        "datatypes": [
+          "contacts",
+          "photos"
+        ],
+        "locations": [
+          "https://example.com/customers"
+        ],
+        "type": "customer_information"
+      },
+      {
+        "actions": [
+          "write"
+        ],
+        "datatypes": [
+          "contacts"
+        ],
+        "locations": [
+          "https://example.com/customers"
+        ],
+        "type": "customer_information"
+      }
+    ]
+  }
+}

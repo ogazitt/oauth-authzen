@@ -1,0 +1,96 @@
+{
+  "name": "09-enrichment",
+  "description": "The client omits identifier; the AS adds it from the user's choice, and the mapping runs on the enriched entry.",
+  "sections": [
+    "Enrichment"
+  ],
+  "type_metadata": {
+    "medical_record": {
+      "authzen_mapping": {
+        "evaluation": {
+          "action": {
+            "name": "$cell.name"
+          },
+          "resource": {
+            "id": "$detail.identifier",
+            "type": "patient"
+          }
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://records.example.com/"
+  ],
+  "prospective_token": {
+    "aud": "https://records.example.com/",
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "actions": [
+        "read"
+      ],
+      "datatypes": [
+        "Observation"
+      ],
+      "type": "medical_record"
+    }
+  ],
+  "enriched_authorization_details": [
+    {
+      "actions": [
+        "read"
+      ],
+      "datatypes": [
+        "Observation"
+      ],
+      "identifier": "patient-541235",
+      "type": "medical_record"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read",
+        "datatype": "Observation",
+        "location": "https://records.example.com/",
+        "name": "read:Observation"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read:Observation"
+          },
+          "resource": {
+            "id": "patient-541235",
+            "type": "patient"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "actions": [
+          "read"
+        ],
+        "datatypes": [
+          "Observation"
+        ],
+        "identifier": "patient-541235",
+        "type": "medical_record"
+      }
+    ]
+  }
+}
