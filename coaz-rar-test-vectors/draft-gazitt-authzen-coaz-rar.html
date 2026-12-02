@@ -2743,8 +2743,8 @@ grant, being refused.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-14-1">This document has no IANA actions.<a href="#section-14-1" class="pilcrow">¶</a></p>
 <p id="section-14-2"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> does not establish a registry for the members of an authorization
-details type metadata object. Should it establish one, <code>authzen_mapping</code>
-(<a href="#declaring" class="auto internal xref">Section 6</a>) is a candidate for registration there.<a href="#section-14-2" class="pilcrow">¶</a></p>
+details type metadata object. Should it establish one, <code>authzen_mapping</code> and
+<code>authzen_cells</code> (<a href="#declaring" class="auto internal xref">Section 6</a>) are candidates for registration there.<a href="#section-14-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
@@ -2900,14 +2900,24 @@ an issue in the editor's repository.<a href="#appendix-C-1" class="pilcrow">¶</
 <ol start="1" type="1" class="normal type-1" id="appendix-C-2">
 <li id="appendix-C-2.1">
           <p id="appendix-C-2.1.1">Should the default mapping use <code>identifier</code> as <code>resource.id</code> when it is
-present? (<a href="https://github.com/ogazitt/oauth-authzen/issues/15">#15</a>) Types built only from common data fields would then get
-instance-level questions at the RS without a declared mapping. The default
-can only use the type as <code>resource.type</code>, so a collection and its members
-would share a type and differ only by identifier.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+present? (<a href="https://github.com/ogazitt/oauth-authzen/issues/15">#15</a>)
+Types built only from common data fields would then get instance-level
+questions without a declared mapping. But the default can only use the
+type as <code>resource.type</code>, so a collection and its members would share a
+type and differ only by identifier, and the default is the per-cell
+mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, which would have to change too.
+<strong>Proposed resolution:</strong> no change. A type that needs instance-level
+questions declares a short mapping, as <a href="#granularity" class="auto internal xref">Section 8.5</a> shows.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-2.2">
           <p id="appendix-C-2.2.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
-<code>authzen_mapping</code> has no registered home. (<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+<code>authzen_mapping</code> and <code>authzen_cells</code> have no registered home.
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)
+Carrying the mapping in the type's <code>schema</code> instead was dropped for the
+reason COAZ-MCP moved to <code>_meta</code> (<a href="#declaring" class="auto internal xref">Section 6</a>).
+<strong>Proposed resolution:</strong> ask <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> for a registry of type metadata
+members and a rule that a consumer ignores members it does not
+understand, and register both members there (<a href="#iana-considerations" class="auto internal xref">Section 14</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-2.3">
           <p id="appendix-C-2.3.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
@@ -2921,7 +2931,11 @@ that lets a binding do so
         <li id="appendix-C-2.4">
           <p id="appendix-C-2.4.1">Should the mapping be able to name the claims it requires of the
 prospective token, instead of relying on optional selection?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)
+<strong>Proposed resolution:</strong> no. Every mapping uses optional selection for
+any claim other than the subject-identity claim
+(<a href="#prospective-token" class="auto internal xref">Section 3.4</a>), which needs no new member and no negotiation
+between a type definer and an AS.<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-2.5">
           <p id="appendix-C-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
