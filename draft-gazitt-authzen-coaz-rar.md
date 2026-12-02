@@ -1102,8 +1102,8 @@ grant, being refused.
 This document has no IANA actions.
 
 {{RARMETA}} does not establish a registry for the members of an authorization
-details type metadata object. Should it establish one, `authzen_mapping`
-({{declaring}}) is a candidate for registration there.
+details type metadata object. Should it establish one, `authzen_mapping` and
+`authzen_cells` ({{declaring}}) are candidates for registration there.
 
 --- back
 
@@ -1159,13 +1159,23 @@ This section is to be removed before publication. Each item is tracked as
 an issue in the editor's repository.
 
 1. Should the default mapping use `identifier` as `resource.id` when it is
-   present? ([#15](https://github.com/ogazitt/oauth-authzen/issues/15)) Types built only from common data fields would then get
-   instance-level questions at the RS without a declared mapping. The default
-   can only use the type as `resource.type`, so a collection and its members
-   would share a type and differ only by identifier.
+   present? ([#15](https://github.com/ogazitt/oauth-authzen/issues/15))
+   Types built only from common data fields would then get instance-level
+   questions without a declared mapping. But the default can only use the
+   type as `resource.type`, so a collection and its members would share a
+   type and differ only by identifier, and the default is the per-cell
+   mapping of {{ISSUANCE}}, which would have to change too.
+   **Proposed resolution:** no change. A type that needs instance-level
+   questions declares a short mapping, as {{granularity}} shows.
 
 2. {{RARMETA}} has no extension point for type metadata members, so
-   `authzen_mapping` has no registered home. ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
+   `authzen_mapping` and `authzen_cells` have no registered home.
+   ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
+   Carrying the mapping in the type's `schema` instead was dropped for the
+   reason COAZ-MCP moved to `_meta` ({{declaring}}).
+   **Proposed resolution:** ask {{RARMETA}} for a registry of type metadata
+   members and a rule that a consumer ignores members it does not
+   understand, and register both members there ({{iana-considerations}}).
 
 3. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
@@ -1178,6 +1188,10 @@ an issue in the editor's repository.
 4. Should the mapping be able to name the claims it requires of the
    prospective token, instead of relying on optional selection?
    ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
+   **Proposed resolution:** no. Every mapping uses optional selection for
+   any claim other than the subject-identity claim
+   ({{prospective-token}}), which needs no new member and no negotiation
+   between a type definer and an AS.
 
 5. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
