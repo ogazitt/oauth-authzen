@@ -59,7 +59,7 @@ informative:
   RFC9728:
   AUTHMETA: I-D.zehavi-oauth-authority-metadata
   COAZMCP:
-    title: "COAZ-MCP: COAZ Binding for the Model Context Protocol"
+    title: "COAZ-MCP 2026-07-28: COAZ Binding for the Model Context Protocol 2026-07-28"
     target: "https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html"
     date: 2026
     author:
@@ -68,9 +68,9 @@ informative:
       - name: "Alex Olivier"
         org: "Cerbos"
   MCP:
-    title: "Model Context Protocol Specification"
-    target: "https://modelcontextprotocol.io/specification"
-    date: 2025
+    title: "Model Context Protocol Specification, Version 2026-07-28"
+    target: "https://modelcontextprotocol.io/specification/2026-07-28"
+    date: 2026
 --- abstract
 
 This specification defines COAZ-RAR, the COAZ binding, as defined by the COAZ
@@ -100,8 +100,8 @@ that processes it. Open banking and health ecosystems define types that many
 servers must handle, which is why {{Section 2.1 of RFC9396}} recommends
 collision-resistant type names for APIs "expected to be deployed across
 different servers." The resource server (RS) whose API a type describes is
-another definer. So is a Model Context Protocol {{MCP}} server, whose tool
-input schemas are type definitions in all but name.
+another definer. So is a Model Context Protocol {{MCP}} server, whose tools
+are type definitions in all but name.
 
 RFC 9396 leaves the decision to grant an entry to each AS. Two pieces of
 adjacent work narrow that gap from different sides:
@@ -122,7 +122,7 @@ Neither says how an entry of a given type becomes an authorization question.
 The party that knows is the type's definer. The COAZ Framework {{COAZFW}}
 exists for exactly this split between a party that describes an operation and
 a party that enforces it: COAZ-MCP {{COAZMCP}} lets an MCP server declare, in
-a tool's input schema, how a call to that tool maps onto an AuthZEN request,
+a tool's metadata, how a call to that tool maps onto an AuthZEN request,
 so that a gateway with no knowledge of the server's business logic can
 enforce it.
 
@@ -182,7 +182,7 @@ under {{ISSUANCE}}.
 | Framework requirement | This binding |
 |---|---|
 | Information model | `detail`, `cell`, `token`, `params` ({{information-model}}) |
-| Mapping location | `authzen_mapping` in the type's metadata entry, else `x-authzen-mapping` in the type's schema, else the default ({{declaring}}) |
+| Mapping location | `authzen_mapping` in the type's metadata entry, else the default ({{declaring}}) |
 | Literal/expression discriminator | Framework default: `$` prefix, `$$` escape ({{expressions}}) |
 | Expression language | Framework default: CEL {{CEL}} ({{expressions}}) |
 | Envelopes | `evaluation` and `evaluations`; `for_each` permitted ({{envelopes}}) |
@@ -268,10 +268,12 @@ This binding exposes four input variables to expressions:
 : A map of the claims of the token about to be issued ({{prospective-token}}).
 
 `params`:
-: `{"name": <type>, "arguments": <detail>}`: the entry in the shape COAZ-MCP
-  {{COAZMCP}} exposes for `tools/call`. It exists so that a mapping written for
-  an MCP tool runs unchanged when that tool is also used as an authorization
-  details type ({{mcp-tools}}).
+: The entry in the shape COAZ-MCP {{COAZMCP}} exposes for `tools/call`: a
+  map whose `name` is the tool's name for a type adopted from an MCP tool and
+  the entry's `type` otherwise, and whose `arguments` is the entry without its
+  `type` member. It exists so that a mapping written for an MCP tool runs
+  unchanged when that tool is also used as an authorization details type
+  ({{mcp-tools}}).
 
 ## Cells {#cells}
 
@@ -456,14 +458,15 @@ order.
 ## The Prospective Token {#prospective-token}
 
 At issuance there is no token yet. The AS binds `token` to the
-claims it will place in the token it is about to issue: at least `sub`,
-`client_id`, and `aud`, and any other claim it will mint that does not depend
-on the PDP's response. Claims that the PDP's response would add, such as those
-of the `claims` key of {{ISSUANCE}}, are not available.
+claims it will place in the token it is about to issue: at least the
+subject-identity claim ({{declared-mappings}}), `client_id`, and `aud`, and
+any other claim it will mint that does not depend on the PDP's response.
+Claims that the PDP's response would add, such as those of the `claims` key
+of {{ISSUANCE}}, are not available.
 
-A mapping MUST use optional selection (`.?`) for any claim other than `sub`,
-so that an AS that does not mint the claim produces an absent value rather
-than a mapping error.
+A mapping MUST use optional selection (`.?`) for any claim other than the
+subject-identity claim, so that an AS that does not mint the claim produces
+an absent value rather than a mapping error.
 
 ## Enrichment {#enrichment}
 
@@ -549,12 +552,12 @@ The AS selects the mapping for a type as follows:
 
 1. If the type's metadata object has an `authzen_mapping` member, use it.
 
-2. Otherwise, if the type's `schema` (or the document at its `schema_uri`)
-   has an `x-authzen-mapping` member at its top level, use it. This is where
-   COAZ-MCP places a tool's mapping, so a tool's input schema adopted as a
-   type's schema brings its mapping with it.
+2. Otherwise, use the default mapping ({{default-mapping}}).
 
-3. Otherwise, use the default mapping ({{default-mapping}}).
+The mapping is not read from the type's `schema`. A JSON Schema describes the
+entry's members and is not a namespace this binding controls, which is also
+why COAZ-MCP carries a tool's mapping in the tool's `_meta` rather than in its
+input schema.
 
 The mapping is authored by the type definer, which is the authority for it
 as it is for the type's schema. The type definer may be an ecosystem, an RS,
@@ -641,12 +644,22 @@ whose decisions depend on a specific resource declares a mapping
 A type definer MAY declare a mapping for a type. A declared mapping overrides
 the default for every cell of every entry of that type, and for no other type.
 
+`subject.id` comes from the **subject-identity claim** of the token, as
+COAZ-MCP {{COAZMCP}} defines it: `sub`, unless the deployment designates an
+on-behalf-of claim in its place, for a token whose `sub` is the agent rather
+than the user it acts for. This document writes `$token.sub` for it; where a
+claim `C` is designated, read `$token.C`.
+
 `subject.id` is trust-anchored, enforced by verification. A declared mapping
-MAY set `subject.id`; if it does, it MUST set it to `$token.sub`, and the AS
-MUST verify that the resolved value equals the subject {{ISSUANCE}} places in
-the request. A mismatch is a mapping error. If a declared mapping omits
-`subject` or `subject.id`, the AS supplies them as it would for the default
-mapping.
+MAY set `subject.id`; if it does, it MUST set it to the subject-identity
+claim, and the AS MUST verify that the resolved value equals the subject
+{{ISSUANCE}} places in the request. A mismatch is a mapping error. If a
+declared mapping omits `subject` or `subject.id`, the AS supplies them as it
+would for the default mapping.
+
+COAZ-MCP lets a declared mapping take `subject.id` from elsewhere in some
+deployments. This binding does not: the AS decides whom it is issuing a token
+to, and a type definer cannot name someone else.
 
 A declared mapping using the `evaluations` envelope MUST NOT set `subject` in
 any entry of its `evaluations` array; the AS MUST treat one that does as a
@@ -940,10 +953,17 @@ still decides each call itself ({{call-time}}).
 
 An MCP tool can be used as an authorization details type: its `type` is a URI
 naming the tool, its members are the tool's arguments, and its schema is the
-tool's input schema. If that input schema carries a COAZ-MCP `x-authzen-mapping`,
-step 2 of {{declaring}} selects it, and the `params` variable lets it run
-unchanged at the AS: `params.arguments` is the entry, as it would be the
-`tools/call` arguments at an MCP gateway, and `token.sub` is the subject.
+tool's `inputSchema`. An AS that adopts a tool as a type takes the tool's
+declared mapping, under the `net.openid.authzen/coaz-mcp` key of the tool's
+`_meta` {{COAZMCP}}, as the type's `authzen_mapping`, in the same act by
+which it takes the tool's `inputSchema` as the type's `schema`.
+
+The `params` variable lets that mapping run unchanged at the AS:
+`params.name` is the tool's name and `params.arguments` is the entry without
+its `type`, as they would be in a `tools/call` at an MCP gateway. The one
+difference is the subject. A COAZ-MCP mapping MAY take `subject.id` from
+outside the token for some deployments; this binding does not allow that
+({{declared-mappings}}), so such a mapping is a mapping error at the AS.
 
 An entry built from the arguments of a specific call, such as one an MCP
 gateway puts in a remediation challenge, gives the AS a decision on those
@@ -1092,9 +1112,9 @@ details type metadata object. Should it establish one, `authzen_mapping`
 ## COAZ Framework and COAZ-MCP
 
 This document is a binding of {{COAZFW}} and follows the structure of
-{{COAZMCP}}. It reuses COAZ-MCP's mapping location, the tool input schema, as
-its second selection step, and its `params` variable, so that a tool's mapping
-can be used unchanged.
+{{COAZMCP}}. It reuses COAZ-MCP's `params` variable and its subject-identity
+claim, so that a tool's declared mapping, carried in the tool's `_meta`, can
+be adopted as a type's `authzen_mapping` and used unchanged ({{mcp-tools}}).
 
 ## AuthZEN Profile for OAuth 2.0 Token Issuance
 
@@ -1168,7 +1188,11 @@ remediation.
   decided one by one, each with its own locations, actions, and datatypes,
   and defines how a denied cell narrows or splits an element ({{lists}},
   {{narrowing}}).
-* Requires optional selection for every token claim other than `sub`.
+* Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from its
+  `_meta`, and is no longer read from a type's `schema`; `params` matches a
+  `tools/call`; `subject.id` uses the subject-identity claim.
+* Requires optional selection for every token claim other than the
+  subject-identity claim.
 * Adds a worked example of the default mapping, and opens each example with
   the entry it is about.
 
