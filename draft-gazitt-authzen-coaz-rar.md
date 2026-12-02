@@ -466,7 +466,13 @@ of {{ISSUANCE}}, are not available.
 
 A mapping MUST use optional selection (`.?`) for any claim other than the
 subject-identity claim, so that an AS that does not mint the claim produces
-an absent value rather than a mapping error.
+an absent value rather than a mapping error. A claim that is absent is left
+out of the request, not refused. A policy that requires the claim must deny
+when it is absent.
+
+A mapping does not list the claims it needs. Optional selection already
+keeps a mapping usable on an AS that does not mint a claim, without a new
+metadata member or a check between the type definer and the AS.
 
 ## Enrichment {#enrichment}
 
@@ -1167,9 +1173,11 @@ an issue in the editor's repository.
    ([#16](https://github.com/ogazitt/oauth-authzen/issues/16))
    Carrying the mapping in the type's `schema` instead was dropped for the
    reason COAZ-MCP moved to `_meta` ({{declaring}}).
-   **Proposed resolution:** ask {{RARMETA}} for a registry of type metadata
-   members and a rule that a consumer ignores members it does not
-   understand, and register both members there ({{iana-considerations}}).
+   **Proposed resolution:** {{RARMETA}} adds a rule that a consumer ignores
+   type metadata members it does not understand, with a registry of members
+   as a complement, and both members are registered there
+   ({{iana-considerations}}). Requested of {{RARMETA}} in
+   [its issue #19](https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/issues/19).
 
 2. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
@@ -1178,16 +1186,9 @@ an issue in the editor's repository.
    into cells and narrows it, which depends on a change to {{ISSUANCE}}
    that lets a binding do so
    ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
+   ([#25](https://github.com/ogazitt/oauth-authzen/issues/25))
 
-3. Should the mapping be able to name the claims it requires of the
-   prospective token, instead of relying on optional selection?
-   ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
-   **Proposed resolution:** no. Every mapping uses optional selection for
-   any claim other than the subject-identity claim
-   ({{prospective-token}}), which needs no new member and no negotiation
-   between a type definer and an AS.
-
-4. `authzen_cells` narrows one level down ({{lists}}). Is there a
+3. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
    of the options listed there serves?
    ([#22](https://github.com/ogazitt/oauth-authzen/issues/22))
