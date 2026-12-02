@@ -1139,6 +1139,20 @@ actions of a scope or authorization details type mean. That is information a
 PDP can use when answering; a mapping is how a PEP forms the question. The two
 are complementary and independent.
 
+# Test Vectors {#vectors}
+
+Test vectors for the AS side of this binding are published at
+<https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar>.
+Each gives an AS's adopted types metadata and a token request, and lists the
+cells of each entry, the evaluations each cell's mapping produces, the PDP's
+decision for each, and the resulting grant or error. The gate tuples and
+the top-level `subject` and `context` of {{ISSUANCE}} are left out.
+
+An AS conforms on a vector if it produces the listed cells and evaluations
+in order and, given the listed decisions, the listed result. Where an entry
+or element narrows into several, any split that holds exactly the same
+combinations conforms.
+
 # Open Issues
 
 This section is to be removed before publication. Each item is tracked as
@@ -1157,8 +1171,9 @@ an issue in the editor's repository.
    has been proposed but not yet merged
    ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
    `authzen_cells` ({{lists}}) changes how {{ISSUANCE}} splits an entry
-   into cells and narrows it, and {{ISSUANCE}} does not yet say that a
-   binding may do so. ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
+   into cells and narrows it, which depends on a change to {{ISSUANCE}}
+   that lets a binding do so
+   ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
 
 4. Should the mapping be able to name the claims it requires of the
    prospective token, instead of relying on optional selection?
@@ -1193,6 +1208,7 @@ remediation.
   `tools/call`; `subject.id` uses the subject-identity claim.
 * Requires optional selection for every token claim other than the
   subject-identity claim.
+* Adds test vectors for the AS ({{vectors}}).
 * Adds a worked example of the default mapping, and opens each example with
   the entry it is about.
 
