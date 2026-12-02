@@ -430,8 +430,10 @@ write on `/b`. Three groups survive: (`/a`, `read`), (`/a`, `write`), and
 with two, for example:
 
 ~~~ json
-{ "paths": ["/a"], "access": ["read", "write"] },
-{ "paths": ["/b"], "access": ["read"] }
+[
+  { "paths": ["/a"], "access": ["read", "write"] },
+  { "paths": ["/b"], "access": ["read"] }
+]
 ~~~
 
 An entry with no elements left is dropped, like an entry whose cells were all
