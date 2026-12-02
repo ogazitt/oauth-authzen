@@ -1252,27 +1252,30 @@ metadata defined by <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</sp
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+            <p id="section-toc.1-1.17.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
-            <p id="section-toc.1-1.18.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.18.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.1">
-                <p id="section-toc.1-1.19.2.1.1"><a href="#appendix-D.1" class="auto internal xref">D.1</a>.  <a href="#name-01" class="internal xref">-01</a></p>
+            <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.2">
-                <p id="section-toc.1-1.19.2.2.1"><a href="#appendix-D.2" class="auto internal xref">D.2</a>.  <a href="#name-00" class="internal xref">-00</a></p>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
+            <p id="section-toc.1-1.20.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.1">
+                <p id="section-toc.1-1.20.2.1.1"><a href="#appendix-E.1" class="auto internal xref">E.1</a>.  <a href="#name-01" class="internal xref">-01</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.2">
+                <p id="section-toc.1-1.20.2.2.1"><a href="#appendix-E.2" class="auto internal xref">E.2</a>.  <a href="#name-00" class="internal xref">-00</a></p>
 </li>
             </ul>
 </li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
-            <p id="section-toc.1-1.20.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-notices" class="internal xref">Notices</a></p>
-</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
-            <p id="section-toc.1-1.21.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.21.1"><a href="#appendix-F" class="auto internal xref">Appendix F</a>.  <a href="#name-notices" class="internal xref">Notices</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
+            <p id="section-toc.1-1.22.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -2075,9 +2078,13 @@ them into several entries, in the shape of RFC 9396 Figure 6.<a href="#section-7
 <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines (<a href="#declared-mappings" class="auto internal xref">Section 8</a>). Where <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> declines to
 compound a datatype into an action name (a <code>datatypes</code> value containing a
 colon), <code>cell.name</code> is the action alone.<a href="#section-7-10" class="pilcrow">¶</a></p>
-<p id="section-7-11">The default asks about the location, not about a specific resource. A type
-whose decisions depend on a specific resource declares a mapping
-(<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
+<p id="section-7-11">The default asks about the location, not about a specific resource, even
+when the entry has an <code>identifier</code>. Using <code>identifier</code> as <code>resource.id</code> would
+give a collection and its members the same <code>resource.type</code>, would drop the
+location from the question, and would make the default differ from the
+per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. A type whose decisions depend on a
+specific resource declares a mapping instead, which can give the resource
+its own type (<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="declared-mappings">
@@ -2740,8 +2747,8 @@ grant, being refused.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-14-1">This document has no IANA actions.<a href="#section-14-1" class="pilcrow">¶</a></p>
 <p id="section-14-2"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> does not establish a registry for the members of an authorization
-details type metadata object. Should it establish one, <code>authzen_mapping</code>
-(<a href="#declaring" class="auto internal xref">Section 6</a>) is a candidate for registration there.<a href="#section-14-2" class="pilcrow">¶</a></p>
+details type metadata object. Should it establish one, <code>authzen_mapping</code> and
+<code>authzen_cells</code> (<a href="#declaring" class="auto internal xref">Section 6</a>) are candidates for registration there.<a href="#section-14-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
@@ -2870,107 +2877,131 @@ are complementary and independent.<a href="#appendix-A.4-1" class="pilcrow">¶</
 </div>
 </section>
 </div>
-<div id="open-issues">
+<div id="vectors">
 <section id="appendix-B">
-      <h2 id="name-open-issues">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      <h2 id="name-test-vectors">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-test-vectors" class="section-name selfRef">Test Vectors</a>
       </h2>
-<p id="appendix-B-1">This section is to be removed before publication. Each item is tracked as
-an issue in the editor's repository.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-B-2">
-<li id="appendix-B-2.1">
-          <p id="appendix-B-2.1.1">Should the default mapping use <code>identifier</code> as <code>resource.id</code> when it is
-present? (<a href="https://github.com/ogazitt/oauth-authzen/issues/15">#15</a>) Types built only from common data fields would then get
-instance-level questions at the RS without a declared mapping. The default
-can only use the type as <code>resource.type</code>, so a collection and its members
-would share a type and differ only by identifier.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">Test vectors for the AS side of this binding are published at
+<a href="https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar">https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar</a>.
+Each gives an AS's adopted types metadata and a token request, and lists the
+cells of each entry, the evaluations each cell's mapping produces, the PDP's
+decision for each, and the resulting grant or error. The gate tuples and
+the top-level <code>subject</code> and <code>context</code> of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are left out.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">An AS conforms on a vector if it produces the listed cells and evaluations
+in order and, given the listed decisions, the listed result. Where an entry
+or element narrows into several, any split that holds exactly the same
+combinations conforms.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="open-issues">
+<section id="appendix-C">
+      <h2 id="name-open-issues">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<p id="appendix-C-1">This section is to be removed before publication. Each item is tracked as
+an issue in the editor's repository.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-C-2">
+<li id="appendix-C-2.1">
+          <p id="appendix-C-2.1.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
+<code>authzen_mapping</code> and <code>authzen_cells</code> have no registered home.
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)
+Carrying the mapping in the type's <code>schema</code> instead was dropped for the
+reason COAZ-MCP moved to <code>_meta</code> (<a href="#declaring" class="auto internal xref">Section 6</a>).
+<strong>Proposed resolution:</strong> ask <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> for a registry of type metadata
+members and a rule that a consumer ignores members it does not
+understand, and register both members there (<a href="#iana-considerations" class="auto internal xref">Section 14</a>).<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-B-2.2">
-          <p id="appendix-B-2.2.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
-<code>authzen_mapping</code> has no registered home. (<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-B-2.3">
-          <p id="appendix-B-2.3.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
+        <li id="appendix-C-2.2">
+          <p id="appendix-C-2.2.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
 has been proposed but not yet merged
 (<a href="https://github.com/openid/authzen/pull/810">openid/authzen#810</a>).
 <code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
-into cells and narrows it, and <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does not yet say that a
-binding may do so. (<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
+into cells and narrows it, which depends on a change to <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
+that lets a binding do so
+(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-B-2.4">
-          <p id="appendix-B-2.4.1">Should the mapping be able to name the claims it requires of the
+        <li id="appendix-C-2.3">
+          <p id="appendix-C-2.3.1">Should the mapping be able to name the claims it requires of the
 prospective token, instead of relying on optional selection?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)<a href="#appendix-B-2.4.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)
+<strong>Proposed resolution:</strong> no. Every mapping uses optional selection for
+any claim other than the subject-identity claim
+(<a href="#prospective-token" class="auto internal xref">Section 3.4</a>), which needs no new member and no negotiation
+between a type definer and an AS.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-B-2.5">
-          <p id="appendix-B-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
+        <li id="appendix-C-2.4">
+          <p id="appendix-C-2.4.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
 deployed type that needs to narrow a list inside an element, which none
 of the options listed there serves?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-B-2.5.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
 </div>
 <div id="acknowledgments">
-<section id="appendix-C">
+<section id="appendix-D">
       <h2 id="name-acknowledgments">
-<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-C-1">The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex Olivier, and
+<p id="appendix-D-1">The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex Olivier, and
 builds on Yaron Zehavi's work on authorization details type metadata and
-remediation.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+remediation.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="document-history">
-<section id="appendix-D">
+<section id="appendix-E">
       <h2 id="name-document-history">
-<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
 <div id="history-01">
-<section id="appendix-D.1">
+<section id="appendix-E.1">
         <h3 id="name-01">
-<a href="#appendix-D.1" class="section-number selfRef">D.1. </a><a href="#name-01" class="section-name selfRef">-01</a>
+<a href="#appendix-E.1" class="section-number selfRef">E.1. </a><a href="#name-01" class="section-name selfRef">-01</a>
         </h3>
 <ul class="normal">
-<li class="normal" id="appendix-D.1-1.1">
-            <p id="appendix-D.1-1.1.1">Scoped to token issuance. The AS is the only enforcement point this
+<li class="normal" id="appendix-E.1-1.1">
+            <p id="appendix-E.1-1.1.1">Scoped to token issuance. The AS is the only enforcement point this
 document defines; the RS's use of the mapping is described in a
-non-normative section (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#appendix-D.1-1.1.1" class="pilcrow">¶</a></p>
+non-normative section (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#appendix-E.1-1.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-D.1-1.2">
-            <p id="appendix-D.1-1.2.1">Permits <code>for_each</code> in an <code>evaluations</code> entry, for one decision per list
-element with the entry decided whole (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#appendix-D.1-1.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-E.1-1.2">
+            <p id="appendix-E.1-1.2.1">Permits <code>for_each</code> in an <code>evaluations</code> entry, for one decision per list
+element with the entry decided whole (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#appendix-E.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-D.1-1.3">
-            <p id="appendix-D.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
+          <li class="normal" id="appendix-E.1-1.3">
+            <p id="appendix-E.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
 decided one by one, each with its own locations, actions, and datatypes,
 and defines how a denied cell narrows or splits an element (<a href="#lists" class="auto internal xref">Section 3.2</a>,
-<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
+<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#appendix-E.1-1.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-D.1-1.4">
-            <p id="appendix-D.1-1.4.1">Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from its
+          <li class="normal" id="appendix-E.1-1.4">
+            <p id="appendix-E.1-1.4.1">Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from its
 <code>_meta</code>, and is no longer read from a type's <code>schema</code>; <code>params</code> matches a
-<code>tools/call</code>; <code>subject.id</code> uses the subject-identity claim.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>
+<code>tools/call</code>; <code>subject.id</code> uses the subject-identity claim.<a href="#appendix-E.1-1.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-D.1-1.5">
-            <p id="appendix-D.1-1.5.1">Requires optional selection for every token claim other than the
-subject-identity claim.<a href="#appendix-D.1-1.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-E.1-1.5">
+            <p id="appendix-E.1-1.5.1">Requires optional selection for every token claim other than the
+subject-identity claim.<a href="#appendix-E.1-1.5.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-D.1-1.6">
-            <p id="appendix-D.1-1.6.1">Adds a worked example of the default mapping, and opens each example with
-the entry it is about.<a href="#appendix-D.1-1.6.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-E.1-1.6">
+            <p id="appendix-E.1-1.6.1">Adds test vectors for the AS (<a href="#vectors" class="auto internal xref">Appendix B</a>).<a href="#appendix-E.1-1.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.7">
+            <p id="appendix-E.1-1.7.1">Adds a worked example of the default mapping, and opens each example with
+the entry it is about.<a href="#appendix-E.1-1.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
 </div>
 <div id="history-00">
-<section id="appendix-D.2">
+<section id="appendix-E.2">
         <h3 id="name-00">
-<a href="#appendix-D.2" class="section-number selfRef">D.2. </a><a href="#name-00" class="section-name selfRef">-00</a>
+<a href="#appendix-E.2" class="section-number selfRef">E.2. </a><a href="#name-00" class="section-name selfRef">-00</a>
         </h3>
 <ul class="normal">
-<li class="normal" id="appendix-D.2-1.1">
-            <p id="appendix-D.2-1.1.1">Initial version.<a href="#appendix-D.2-1.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-E.2-1.1">
+            <p id="appendix-E.2-1.1.1">Initial version.<a href="#appendix-E.2-1.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2978,12 +3009,12 @@ the entry it is about.<a href="#appendix-D.1-1.6.1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="notices">
-<section id="appendix-E">
+<section id="appendix-F">
       <h2 id="name-notices">
-<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-notices" class="section-name selfRef">Notices</a>
+<a href="#appendix-F" class="section-number selfRef">Appendix F. </a><a href="#name-notices" class="section-name selfRef">Notices</a>
       </h2>
-<p id="appendix-E-1">Copyright (c) 2026 The OpenID Foundation.<a href="#appendix-E-1" class="pilcrow">¶</a></p>
-<p id="appendix-E-2">The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer,
+<p id="appendix-F-1">Copyright (c) 2026 The OpenID Foundation.<a href="#appendix-F-1" class="pilcrow">¶</a></p>
+<p id="appendix-F-2">The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer,
 or other interested party a non-exclusive, royalty free, worldwide copyright
 license to reproduce, prepare derivative works from, distribute, perform and
 display, this Implementers Draft, Final Specification, or Final Specification
@@ -2992,8 +3023,8 @@ specifications, and (ii) implementing Implementers Drafts, Final
 Specifications, and Final Specification Incorporating Errata Corrections based
 on such documents, provided that attribution be made to the OIDF as the source
 of the material, but that such attribution does not indicate an endorsement by
-the OIDF.<a href="#appendix-E-2" class="pilcrow">¶</a></p>
-<p id="appendix-E-3">The technology described in this specification was made available from
+the OIDF.<a href="#appendix-F-2" class="pilcrow">¶</a></p>
+<p id="appendix-F-3">The technology described in this specification was made available from
 contributions from various sources, including members of the OpenID Foundation
 and others. Although the OpenID Foundation has taken steps to help ensure that
 the technology is available for distribution, it takes no position regarding
@@ -3012,11 +3043,11 @@ patent promise not to assert certain patent claims against other contributors
 and against implementers. OpenID invites any interested party to bring to its
 attention any copyrights, patents, patent applications, or other proprietary
 rights that may cover technology that may be required to practice this
-specification.<a href="#appendix-E-3" class="pilcrow">¶</a></p>
+specification.<a href="#appendix-F-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-F">
+<section id="appendix-G">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

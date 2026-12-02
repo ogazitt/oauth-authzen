@@ -70,12 +70,13 @@ Table of Contents
      A.2.  AuthZEN Profile for OAuth 2.0 Token Issuance
      A.3.  OAuth 2.0 RAR Metadata and Error Remediation
      A.4.  OAuth 2.0 Authority Metadata
-   Appendix B.  Open Issues
-   Appendix C.  Acknowledgments
-   Appendix D.  Document History
-     D.1.  -01
-     D.2.  -00
-   Appendix E.  Notices
+   Appendix B.  Test Vectors
+   Appendix C.  Open Issues
+   Appendix D.  Acknowledgments
+   Appendix E.  Document History
+     E.1.  -01
+     E.2.  -00
+   Appendix F.  Notices
    Author's Address
 
 1.  Introduction
@@ -687,9 +688,13 @@ Table of Contents
    compound a datatype into an action name (a datatypes value containing
    a colon), cell.name is the action alone.
 
-   The default asks about the location, not about a specific resource.
-   A type whose decisions depend on a specific resource declares a
-   mapping (Section 8.5).
+   The default asks about the location, not about a specific resource,
+   even when the entry has an identifier.  Using identifier as
+   resource.id would give a collection and its members the same
+   resource.type, would drop the location from the question, and would
+   make the default differ from the per-cell mapping of [ISSUANCE].  A
+   type whose decisions depend on a specific resource declares a mapping
+   instead, which can give the resource its own type (Section 8.5).
 
 8.  Declared Mappings
 
@@ -1189,7 +1194,8 @@ Table of Contents
 
    [RARMETA] does not establish a registry for the members of an
    authorization details type metadata object.  Should it establish one,
-   authzen_mapping (Section 6) is a candidate for registration there.
+   authzen_mapping and authzen_cells (Section 6) are candidates for
+   registration there.
 
 15.  References
 
@@ -1288,49 +1294,66 @@ A.4.  OAuth 2.0 Authority Metadata
    information a PDP can use when answering; a mapping is how a PEP
    forms the question.  The two are complementary and independent.
 
-Appendix B.  Open Issues
+Appendix B.  Test Vectors
+
+   Test vectors for the AS side of this binding are published at
+   https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-
+   rar (https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/
+   coaz-rar).  Each gives an AS's adopted types metadata and a token
+   request, and lists the cells of each entry, the evaluations each
+   cell's mapping produces, the PDP's decision for each, and the
+   resulting grant or error.  The gate tuples and the top-level subject
+   and context of [ISSUANCE] are left out.
+
+   An AS conforms on a vector if it produces the listed cells and
+   evaluations in order and, given the listed decisions, the listed
+   result.  Where an entry or element narrows into several, any split
+   that holds exactly the same combinations conforms.
+
+Appendix C.  Open Issues
 
    This section is to be removed before publication.  Each item is
    tracked as an issue in the editor's repository.
 
-   1.  Should the default mapping use identifier as resource.id when it
-       is present? (#15 (https://github.com/ogazitt/oauth-authzen/
-       issues/15)) Types built only from common data fields would then
-       get instance-level questions at the RS without a declared
-       mapping.  The default can only use the type as resource.type, so
-       a collection and its members would share a type and differ only
-       by identifier.
+   1.  [RARMETA] has no extension point for type metadata members, so
+       authzen_mapping and authzen_cells have no registered home. (#16
+       (https://github.com/ogazitt/oauth-authzen/issues/16)) Carrying
+       the mapping in the type's schema instead was dropped for the
+       reason COAZ-MCP moved to _meta (Section 6). *Proposed
+       resolution:* ask [RARMETA] for a registry of type metadata
+       members and a rule that a consumer ignores members it does not
+       understand, and register both members there (Section 14).
 
-   2.  [RARMETA] has no extension point for type metadata members, so
-       authzen_mapping has no registered home. (#16
-       (https://github.com/ogazitt/oauth-authzen/issues/16))
-
-   3.  for_each (Section 5) depends on a change to the COAZ Framework
+   2.  for_each (Section 5) depends on a change to the COAZ Framework
        that has been proposed but not yet merged (openid/authzen#810
        (https://github.com/openid/authzen/pull/810)). authzen_cells
        (Section 3.2) changes how [ISSUANCE] splits an entry into cells
-       and narrows it, and [ISSUANCE] does not yet say that a binding
-       may do so. (#17 (https://github.com/ogazitt/oauth-authzen/
-       issues/17))
+       and narrows it, which depends on a change to [ISSUANCE] that lets
+       a binding do so (openid/authzen#815
+       (https://github.com/openid/authzen/pull/815)).
 
-   4.  Should the mapping be able to name the claims it requires of the
+   3.  Should the mapping be able to name the claims it requires of the
        prospective token, instead of relying on optional selection? (#18
-       (https://github.com/ogazitt/oauth-authzen/issues/18))
+       (https://github.com/ogazitt/oauth-authzen/issues/18)) *Proposed
+       resolution:* no.  Every mapping uses optional selection for any
+       claim other than the subject-identity claim (Section 3.4), which
+       needs no new member and no negotiation between a type definer and
+       an AS.
 
-   5.  authzen_cells narrows one level down (Section 3.2).  Is there a
+   4.  authzen_cells narrows one level down (Section 3.2).  Is there a
        deployed type that needs to narrow a list inside an element,
        which none of the options listed there serves? (#22
        (https://github.com/ogazitt/oauth-authzen/issues/22))
 
-Appendix C.  Acknowledgments
+Appendix D.  Acknowledgments
 
    The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex
    Olivier, and builds on Yaron Zehavi's work on authorization details
    type metadata and remediation.
 
-Appendix D.  Document History
+Appendix E.  Document History
 
-D.1.  -01
+E.1.  -01
 
    *  Scoped to token issuance.  The AS is the only enforcement point
       this document defines; the RS's use of the mapping is described in
@@ -1351,14 +1374,16 @@ D.1.  -01
    *  Requires optional selection for every token claim other than the
       subject-identity claim.
 
+   *  Adds test vectors for the AS (Appendix B).
+
    *  Adds a worked example of the default mapping, and opens each
       example with the entry it is about.
 
-D.2.  -00
+E.2.  -00
 
    *  Initial version.
 
-Appendix E.  Notices
+Appendix F.  Notices
 
    Copyright (c) 2026 The OpenID Foundation.
 
