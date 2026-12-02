@@ -132,7 +132,7 @@ types metadata of {{RARMETA}} as the place a mapping is published. The AS
 applies the mapping at issuance, to each cell of each requested entry, in
 place of the per-cell mapping of {{ISSUANCE}}. It is a companion to
 {{ISSUANCE}}. Apart from the mapping, it changes {{ISSUANCE}} only for a type
-that declares `authzen_cells` ({{cell-axis}}).
+that declares `authzen_cells` ({{lists}}).
 
 The RS still decides each call for itself ({{call-time}}). The mapping helps
 there only as a shared vocabulary: it states the questions a decision about
@@ -162,7 +162,7 @@ Cell:
   entry as the product of these values; a cell is one element of that product.
   For a type that declares `authzen_cells`, the location or the action of a
   cell can instead come from an element of a list in the entry
-  ({{cell-axis}}).
+  ({{lists}}).
 
 Type Definer:
 : The party that defines an authorization details type and its meaning: an
@@ -262,7 +262,7 @@ This binding exposes four input variables to expressions:
   and a `name` key (string) holding the action name {{ISSUANCE}} forms for the
   cell: the action alone, or the action and datatype joined by a colon. For a
   type that declares `authzen_cells`, `cell` also has an `item` key holding
-  the list element the cell came from ({{cell-axis}}).
+  the list element the cell came from ({{lists}}).
 
 `token`:
 : A map of the claims of the token about to be issued ({{prospective-token}}).
@@ -280,10 +280,10 @@ Authorization Detail Tuple section of {{ISSUANCE}}, including its substitutions
 for absent members: an absent `locations` takes each requested target, an
 absent `actions` takes the reserved name `authorization_detail`, and an absent
 `datatypes` yields cells without a `datatype` key. Unless the type declares
-`authzen_cells` ({{cell-axis}}), this binding does not change how many cells
+`authzen_cells` ({{lists}}), this binding does not change how many cells
 an entry has; it changes only how each cell becomes evaluations.
 
-## Lists of Permissions {#cell-axis}
+## Lists of Permissions {#lists}
 
 Some types put what the client wants in a list. The `files` type of
 {{Section 2.1 of RFC9396}} (Figure 4) is one:
@@ -391,11 +391,11 @@ with it. A type that needs to narrow at a deeper level has other options:
 - The type is decided whole, using `for_each` where it needs one decision
   per element ({{envelopes}}).
 - The PDP returns the narrowed entry itself, in the `authorization_details`
-  key of {{ISSUANCE}} ({{reassembly}}).
+  key of {{ISSUANCE}} ({{narrowing}}).
 - The type definer reshapes the type, so that what should be narrowed sits
   one level down.
 
-## Narrowing a List {#reassembly}
+## Narrowing a List {#narrowing}
 
 When the PDP denies some cells of an entry whose type declares
 `authzen_cells`, the AS removes what was denied. This replaces "A Denied
@@ -508,7 +508,7 @@ any limit it applies to the batch under {{ISSUANCE}}.
 A cell is permitted only if all of its evaluations are permits, so with
 `for_each` one denied element refuses the whole cell. If a denied element
 should instead remove just that element from the grant, the type declares
-`authzen_cells` ({{cell-axis}}) rather than using `for_each`.
+`authzen_cells` ({{lists}}) rather than using `for_each`.
 
 ## Operations in Scope {#operations}
 
@@ -542,7 +542,7 @@ the object describing that type:
 
 `authzen_cells`:
 : OPTIONAL. Names a list in entries of this type whose elements are decided
-  one by one ({{cell-axis}}). It can be declared with or without
+  one by one ({{lists}}). It can be declared with or without
   `authzen_mapping`.
 
 The AS selects the mapping for a type as follows:
@@ -876,7 +876,7 @@ evaluation:
 | `/myfiles/A/X` | `write` |
 
 If the PDP denies `write` on `/myfiles/A/X`, the AS removes `write` from that
-element ({{reassembly}}) and grants:
+element ({{narrowing}}) and grants:
 
 ~~~ json
 {
@@ -959,7 +959,7 @@ When an AS processes a token request carrying `authorization_details` under
 2. Select the type's mapping ({{declaring}}).
 
 3. Form the entry's cells ({{cells}}), or, for a type that declares
-   `authzen_cells`, as {{cell-axis}} defines.
+   `authzen_cells`, as {{lists}} defines.
 
 4. For each cell, populate the input variables ({{information-model}}),
    resolve the mapping, verify the trust-anchored `subject.id`
@@ -969,9 +969,9 @@ When an AS processes a token request carrying `authorization_details` under
 The AS then sends the batch, including the gate tuples {{ISSUANCE}} defines,
 and composes the result as {{ISSUANCE}} defines, treating a cell as permitted
 only if every evaluation the mapping produced for it is a permit. An entry of a
-type that declares `authzen_cells` is narrowed as {{reassembly}} defines. The
+type that declares `authzen_cells` is narrowed as {{narrowing}} defines. The
 response shaping and no-broadening rules of {{ISSUANCE}} are unchanged, and
-its structural check is unchanged except as {{reassembly}} adds to it.
+its structural check is unchanged except as {{narrowing}} adds to it.
 
 # Error Handling {#errors}
 
@@ -1136,7 +1136,7 @@ an issue in the editor's repository.
 3. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
    has been proposed but not yet merged
    ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
-   `authzen_cells` ({{cell-axis}}) changes how {{ISSUANCE}} splits an entry
+   `authzen_cells` ({{lists}}) changes how {{ISSUANCE}} splits an entry
    into cells and narrows it, and {{ISSUANCE}} does not yet say that a
    binding may do so. ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
 
@@ -1144,10 +1144,10 @@ an issue in the editor's repository.
    prospective token, instead of relying on optional selection?
    ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
 
-5. `authzen_cells` narrows one level down ({{cell-axis}}). Is there a
+5. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
    of the options listed there serves?
-   ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
+   ([#22](https://github.com/ogazitt/oauth-authzen/issues/22))
 
 # Acknowledgments
 
@@ -1166,8 +1166,8 @@ remediation.
   element with the entry decided whole ({{envelopes}}).
 * Adds `authzen_cells`, which lets a type declare a list whose elements are
   decided one by one, each with its own locations, actions, and datatypes,
-  and defines how a denied cell narrows or splits an element ({{cell-axis}},
-  {{reassembly}}).
+  and defines how a denied cell narrows or splits an element ({{lists}},
+  {{narrowing}}).
 * Requires optional selection for every token claim other than `sub`.
 * Adds a worked example of the default mapping, and opens each example with
   the entry it is about.
