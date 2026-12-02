@@ -257,8 +257,8 @@ This binding exposes four input variables to expressions:
   including `type`, after any enrichment by the AS ({{enrichment}}).
 
 `cell`:
-: The cell being evaluated ({{cells}}): a map with a `location` key (string), an `action` key (string), a
-  `datatype` key (string) that is present only when the cell has a datatype,
+: The cell being evaluated ({{cells}}): a map with a `location` key
+  (string), an `action` key (string), a `datatype` key (string) that is present only when the cell has a datatype,
   and a `name` key (string) holding the action name {{ISSUANCE}} forms for the
   cell: the action alone, or the action and datatype joined by a colon. For a
   type that declares `authzen_cells`, `cell` also has an `item` key holding
@@ -311,44 +311,50 @@ the list in the type's metadata ({{declaring}}):
 ~~~ json
 "authzen_cells": {
   "items": "permissions",
-  "location": "path",
+  "locations": "path",
   "actions": "access"
 }
 ~~~
 
 This tells the AS that each element of `permissions` is its own request,
-that `path` says where, and that `access` says what. The AS asks the PDP one
-question for each path and access value, using the type's mapping (the
-default mapping, if none is declared). If the PDP denies write on
-`/myfiles/A/X`, the AS removes `write` from that element and grants the rest
-({{ex-files}}).
+that an element's `path` is its location, and that its `access` is its
+actions. The AS asks the PDP one question for each path and access value,
+using the type's mapping (the default mapping, if none is declared). If the
+PDP denies write on `/myfiles/A/X`, the AS removes `write` from that element
+and grants the rest ({{ex-files}}).
 
 The members of `authzen_cells` are:
 
 `items`:
 : REQUIRED. String. The name of the list: a member of the entry whose value
-  is an array.
+  is an array of objects.
 
-`location`:
-: OPTIONAL. String. The name of the member of each element that holds the
-  location, as a string. If it is not declared, the entry's locations are
-  used, as {{ISSUANCE}} forms them.
+`locations`:
+: OPTIONAL. String. The name of the member of each element that holds its
+  locations.
 
 `actions`:
-: OPTIONAL. String. The name of the member of each element that holds the
-  actions, as an array of strings. If it is not declared, the entry's actions
-  are used, as {{ISSUANCE}} forms them.
+: OPTIONAL. String. The name of the member of each element that holds its
+  actions.
 
-Each value is a member name, not a path or an expression.
+`datatypes`:
+: OPTIONAL. String. The name of the member of each element that holds its
+  datatypes.
 
+`locations`, `actions`, and `datatypes` are named after the common data
+fields of {{Section 2.2 of RFC9396}}, and each says which member of an
+element plays that field's role. Each value is a member name, not a path or
+an expression. The member it names holds either a string, which is one
+value, or a non-empty array of strings.
+
+An element asks for every combination of its values, just as an entry does.
 For each element, in order, the AS forms one cell for each combination of a
-location and an action:
+location, an action, and a datatype (if there are any datatypes):
 
-- The location is the element's `location` member if `location` is
-  declared. If it is not, the AS uses the entry's locations.
-- The actions are the element's `actions` member if `actions` is declared.
-  If it is not, the AS uses the entry's actions.
-- Datatypes, if the entry has any, come from the entry as usual.
+- If `authzen_cells` names a member for that field, the values come from
+  that member of the element.
+- If it does not, the values come from the entry, as {{ISSUANCE}} forms
+  them.
 
 For the `files` entry above, that gives three cells: (`/myfiles/A`,
 `read`), (`/myfiles/A/X`, `read`), and (`/myfiles/A/X`, `write`).
@@ -360,46 +366,90 @@ declared mapping.
 
 The following are mapping errors ({{errors}}):
 
-- `items` is missing from the entry, is not an array, or is empty.
-- An element is missing a declared member, or holds the wrong type there.
+- `items` is missing from the entry, is not an array of objects, or is
+  empty.
+- An element is missing a member that `authzen_cells` names, or that member
+  is not a string or a non-empty array of strings.
 
 The AS MUST limit the number of cells it forms for one entry, and MUST reject
 an entry over that limit with `invalid_authorization_details` before asking
 the PDP, for the reasons {{ISSUANCE}} gives under Request Amplification.
 
-Only declare `authzen_cells` if removing things from the list makes the
-grant smaller. That is true for files. It is not true for a bulk payment,
-where removing a line changes the payment, or for a list of required
-approvers, where removing one makes the grant bigger. Types like those do not
-declare it, and are granted all or nothing.
+Declaring `authzen_cells` says two things about the type: that an element
+asks for every combination of its values, and that removing values or
+elements makes the grant smaller. Both are true for files. The second is not
+true for a bulk payment, where removing a line changes the payment, or for a
+list of required approvers, where removing one makes the grant bigger. Types
+like those do not declare it, and are granted all or nothing.
+
+`authzen_cells` reaches one level down: the list is a member of the entry,
+and the members it names are members of each element. A list inside an
+element is not split further; it is part of the element, and is decided
+with it. A type that needs to narrow at a deeper level has other options:
+
+- The client sends several entries, each small enough to be decided whole.
+- The type is decided whole, using `for_each` where it needs one decision
+  per element ({{envelopes}}).
+- The PDP returns the narrowed entry itself, in the `authorization_details`
+  key of {{ISSUANCE}} ({{reassembly}}).
+- The type definer reshapes the type, so that what should be narrowed sits
+  one level down.
 
 ## Narrowing a List {#reassembly}
 
 When the PDP denies some cells of an entry whose type declares
-`authzen_cells`, the AS removes what was denied, as follows. This replaces
-"A Denied Cell Narrows an Entry" of {{ISSUANCE}} for such an entry.
+`authzen_cells`, the AS removes what was denied. This replaces "A Denied
+Cell Narrows an Entry" of {{ISSUANCE}} for such an entry. For each element:
 
-- If `actions` is declared, an action is removed from an element unless
-  every cell formed from that element and that action was permitted.
-- If `actions` is not declared, an element is removed unless every cell
-  formed from it was permitted.
-- An element with no actions left is removed.
-- Nothing else in the entry or its elements changes.
+1. Group the element's cells by the values they take from the element. Cells
+   that differ only in values taken from the entry are in the same group. A
+   group survives only if every cell in it was permitted.
+2. If no group survives, remove the element.
+3. If the surviving groups are every combination of the values they use,
+   keep the element, with each named member reduced to those values.
+4. Otherwise, replace the element with several copies of it, each reduced as
+   in step 3, that together hold exactly the surviving groups.
+
+A member that held a string still holds a string, and a member that held an
+array still holds an array. Nothing else in the entry or its elements
+changes. The AS never widens an element to cover a group that did not
+survive, so it can never grant something the PDP did not permit.
+
+For `files`, each element names one path, so step 3 always applies: denying
+write on `/myfiles/A/X` leaves that element with `"access": ["read"]`. Step
+4 is needed only when an element names two members that each hold several
+values. Suppose a type's element is:
+
+~~~ json
+{ "paths": ["/a", "/b"], "access": ["read", "write"] }
+~~~
+
+with `"locations": "paths"` and `"actions": "access"`, and the PDP denies
+write on `/b`. Three groups survive: (`/a`, `read`), (`/a`, `write`), and
+(`/b`, `read`). No single element holds exactly those, so the AS replaces it
+with two, for example:
+
+~~~ json
+{ "paths": ["/a"], "access": ["read", "write"] },
+{ "paths": ["/b"], "access": ["read"] }
+~~~
 
 An entry with no elements left is dropped, like an entry whose cells were all
 denied, and {{ISSUANCE}} says what happens if no entry is left in the
-request. The AS only removes things, so it can never grant something the PDP
-did not permit.
+request.
 
 A PDP may instead return the entry it permits, in the `authorization_details`
 key of {{ISSUANCE}}. For an entry of such a type, the structural check of
-{{ISSUANCE}} also requires that the returned entry be one the AS could have
-produced by the steps above:
+{{ISSUANCE}} also requires that no element grow:
 
-- Every member other than the list is unchanged.
-- The list holds some of the requested elements, in the requested order.
-- Each element is unchanged, except that its declared `actions` member may
-  hold fewer values, but not none.
+- Every member of the entry other than the list is unchanged.
+- Each returned element matches one requested element in every member that
+  `authzen_cells` does not name.
+- In each member that `authzen_cells` names, it holds at least one of that
+  requested element's values and no others, with the same JSON type.
+
+The returned list may hold more elements than the request did, and in any
+order.
 
 ## The Prospective Token {#prospective-token}
 
@@ -808,7 +858,7 @@ The type declares `authzen_cells` and no mapping:
 ~~~ json
 "authzen_cells": {
   "items": "permissions",
-  "location": "path",
+  "locations": "path",
   "actions": "access"
 }
 ~~~
@@ -1092,6 +1142,11 @@ an issue in the editor's repository.
    prospective token, instead of relying on optional selection?
    ([#18](https://github.com/ogazitt/oauth-authzen/issues/18))
 
+5. `authzen_cells` narrows one level down ({{cell-axis}}). Is there a
+   deployed type that needs to narrow a list inside an element, which none
+   of the options listed there serves?
+   ([#17](https://github.com/ogazitt/oauth-authzen/issues/17))
+
 # Acknowledgments
 
 The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex Olivier, and
@@ -1108,8 +1163,9 @@ remediation.
 * Permits `for_each` in an `evaluations` entry, for one decision per list
   element with the entry decided whole ({{envelopes}}).
 * Adds `authzen_cells`, which lets a type declare a list whose elements are
-  decided one by one, and defines how a denied element narrows the entry
-  ({{cell-axis}}, {{reassembly}}).
+  decided one by one, each with its own locations, actions, and datatypes,
+  and defines how a denied cell narrows or splits an element ({{cell-axis}},
+  {{reassembly}}).
 * Requires optional selection for every token claim other than `sub`.
 * Adds a worked example of the default mapping, and opens each example with
   the entry it is about.
