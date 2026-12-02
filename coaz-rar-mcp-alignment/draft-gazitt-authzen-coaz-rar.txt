@@ -1,0 +1,1404 @@
+
+
+
+
+OpenID AuthZEN                                                 O. Gazitt
+                                                             Independent
+                                                         2 December 2026
+
+
+COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests - Draft
+                                   1
+                  draft-gazitt-authzen-coaz-rar-latest
+
+Abstract
+
+   This specification defines COAZ-RAR, the COAZ binding, as defined by
+   the COAZ Framework [COAZFW], for OAuth 2.0 Rich Authorization
+   Requests [RFC9396].  An authorization details type is typically
+   defined by one party and processed by another: the authorization
+   server that decides whether to grant an entry of that type.  This
+   binding lets the definer of a type publish, once, how an entry of
+   that type maps onto an OpenID AuthZEN Authorization API request
+   [AUTHZEN].  The authorization server applies that mapping at token
+   issuance, under the AuthZEN profile for OAuth 2.0 token issuance
+   [ISSUANCE], so that the Policy Decision Point is asked about what the
+   entry actually requests.  The mapping is published as a member of the
+   type's entry in the authorization details types metadata defined by
+   [RARMETA].
+
+Table of Contents
+
+   1.  Introduction
+     1.1.  Requirements Notation and Conventions
+     1.2.  Terminology
+   2.  Relationship to the COAZ Framework
+     2.1.  Architecture
+   3.  Information Model
+     3.1.  Cells
+     3.2.  Lists of Permissions
+     3.3.  Narrowing a List
+     3.4.  The Prospective Token
+     3.5.  Enrichment
+   4.  Expressions and Literals
+   5.  Mapping Envelopes
+     5.1.  Operations in Scope
+   6.  Declaring a Mapping
+   7.  Default Mapping
+   8.  Declared Mappings
+     8.1.  Payment Initiation
+     8.2.  Two Decisions per Cell
+     8.3.  One Decision per Element, Decided Whole
+     8.4.  Files
+     8.5.  Class and Instance
+     8.6.  MCP Tools as Authorization Details Types
+   9.  AS Behavior
+   10. Error Handling
+   11. Authorization at the Resource Server
+   12. Guidance for Mapping Authors
+   13. Security Considerations
+     13.1.  Trust in the Type Definer
+     13.2.  Entries Are Client-Supplied
+     13.3.  Staleness
+     13.4.  Fail-Closed Enforcement
+   14. IANA Considerations
+   15. References
+     15.1.  Normative References
+     15.2.  Informative References
+   Appendix A.  Relationship to Other Specifications
+     A.1.  COAZ Framework and COAZ-MCP
+     A.2.  AuthZEN Profile for OAuth 2.0 Token Issuance
+     A.3.  OAuth 2.0 RAR Metadata and Error Remediation
+     A.4.  OAuth 2.0 Authority Metadata
+   Appendix B.  Open Issues
+   Appendix C.  Acknowledgments
+   Appendix D.  Document History
+     D.1.  -01
+     D.2.  -00
+   Appendix E.  Notices
+   Author's Address
+
+1.  Introduction
+
+   Rich Authorization Requests [RFC9396] let a client ask for
+   structured, fine-grained access: a payment to a named creditor for a
+   stated amount, read access to one patient's records, a set of file
+   paths.  Each entry in an authorization_details array has a type, and
+   the type determines which members the entry may carry and what they
+   mean.
+
+   A type is usually defined by someone other than the authorization
+   server (AS) that processes it.  Open banking and health ecosystems
+   define types that many servers must handle, which is why Section 2.1
+   of [RFC9396] recommends collision-resistant type names for APIs
+   "expected to be deployed across different servers."  The resource
+   server (RS) whose API a type describes is another definer.  So is a
+   Model Context Protocol [MCP] server, whose tools are type definitions
+   in all but name.
+
+   RFC 9396 leaves the decision to grant an entry to each AS.  Two
+   pieces of adjacent work narrow that gap from different sides:
+
+   *  The AuthZEN profile for OAuth 2.0 token issuance [ISSUANCE] lets
+      an AS externalize the issuance decision to a Policy Decision Point
+      (PDP).  It decomposes an entry along RFC 9396's common data fields
+      (locations, actions, datatypes) and asks one question per cell.
+      It does not decompose identifier, privileges, or any type-specific
+      member, so for a type whose meaning lives in its own members, such
+      as the creditor and amount of a payment, the PDP never sees what
+      the decision is about.
+
+   *  [RARMETA] defines an AS metadata endpoint that publishes a JSON
+      Schema for each type, and a challenge with which an RS that
+      refuses a call tells the client exactly which entry to request.
+
+   Neither says how an entry of a given type becomes an authorization
+   question.  The party that knows is the type's definer.  The COAZ
+   Framework [COAZFW] exists for exactly this split between a party that
+   describes an operation and a party that enforces it: COAZ-MCP
+   [COAZMCP] lets an MCP server declare, in a tool's metadata, how a
+   call to that tool maps onto an AuthZEN request, so that a gateway
+   with no knowledge of the server's business logic can enforce it.
+
+   This specification is COAZ-RAR, the COAZ binding for authorization
+   details.  It treats an authorization details type as the operation
+   description, and the types metadata of [RARMETA] as the place a
+   mapping is published.  The AS applies the mapping at issuance, to
+   each cell of each requested entry, in place of the per-cell mapping
+   of [ISSUANCE].  It is a companion to [ISSUANCE].  Apart from the
+   mapping, it changes [ISSUANCE] only for a type that declares
+   authzen_cells (Section 3.2).
+
+   The RS still decides each call for itself (Section 11).  The mapping
+   helps there only as a shared vocabulary: it states the questions a
+   decision about the type turns on, so the RS can ask its PDP in the
+   same terms.
+
+1.1.  Requirements Notation and Conventions
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+1.2.  Terminology
+
+   This specification uses the terms defined in the COAZ Framework
+   [COAZFW], notably binding, information model, input variable,
+   mapping, literal, expression, default mapping, declared mapping, PEP,
+   and PDP, and the terms authorization details, authorization details
+   type, and common data fields defined by [RFC9396].  It adds the
+   following:
+
+   Entry:  One object in an authorization_details array.
+
+   Cell:  One combination of a locations value, an actions value, and,
+      where present, a datatypes value of an entry.  Section 2.2 of
+      [RFC9396] defines an entry as the product of these values; a cell
+      is one element of that product.  For a type that declares
+      authzen_cells, the location or the action of a cell can instead
+      come from an element of a list in the entry (Section 3.2).
+
+   Type Definer:  The party that defines an authorization details type
+      and its meaning: an ecosystem, a resource server operator, or an
+      MCP server.
+
+   Prospective Token:  The set of claims the AS will place in the access
+      token it is about to issue, as known before the PDP is asked.
+
+2.  Relationship to the COAZ Framework
+
+   This binding fulfils the binding conformance requirements of the COAZ
+   Framework [COAZFW] as summarized below; each row is specified in the
+   referenced section.  The PEP is the AS, deciding whether to grant an
+   entry under [ISSUANCE].
+
+      +====================+========================================+
+      | Framework          | This binding                           |
+      | requirement        |                                        |
+      +====================+========================================+
+      | Information model  | detail, cell, token, params            |
+      |                    | (Section 3)                            |
+      +--------------------+----------------------------------------+
+      | Mapping location   | authzen_mapping in the type's metadata |
+      |                    | entry, else the default (Section 6)    |
+      +--------------------+----------------------------------------+
+      | Literal/expression | Framework default: $ prefix, $$ escape |
+      | discriminator      | (Section 4)                            |
+      +--------------------+----------------------------------------+
+      | Expression         | Framework default: CEL [CEL]           |
+      | language           | (Section 4)                            |
+      +--------------------+----------------------------------------+
+      | Envelopes          | evaluation and evaluations; for_each   |
+      |                    | permitted (Section 5)                  |
+      +--------------------+----------------------------------------+
+      | Operations in      | One cell of one entry; no pass-through |
+      | scope              | set (Section 5.1)                      |
+      +--------------------+----------------------------------------+
+      | Default mapping    | The per-cell mapping of [ISSUANCE]     |
+      | behavior           | (Section 7)                            |
+      +--------------------+----------------------------------------+
+      | Declared mapping   | The type definer MAY declare a         |
+      | behavior           | mapping; it overrides the default for  |
+      |                    | that type (Section 8)                  |
+      +--------------------+----------------------------------------+
+      | Trust-anchored     | subject.id, by verification            |
+      | fields             | (Section 8)                            |
+      +--------------------+----------------------------------------+
+      | Error transport    | OAuth error responses (Section 10)     |
+      +--------------------+----------------------------------------+
+      | Discoverability    | The types metadata endpoint of         |
+      |                    | [RARMETA] (Section 6)                  |
+      +--------------------+----------------------------------------+
+
+                                  Table 1
+
+2.1.  Architecture
+
+    Type definer -----> AS types metadata endpoint
+    (ecosystem, RS,     { "<type>": { "schema": {...},
+     MCP server)                      "authzen_mapping": {...} } }
+
+    +--------+
+    |        |                        +----------------+
+    |        |  (1) call              |       RS       |
+    |        |----------------------->| (or gateway)   |
+    |        |<-----------------------|                |
+    |        |  (2) 401, remediation  +----------------+
+    |        |
+    |        |                        +----------------+      +-------+
+    |        |  (3) token request     |                | (4)  |       |
+    | Client |----------------------->|       AS       |----->|       |
+    |        |<-----------------------|                |      |       |
+    |        |  token                 +----------------+      |       |
+    |        |                                                |  PDP  |
+    |        |                        +----------------+      |       |
+    |        |  (5) retry             |       RS       | (6)  |       |
+    |        |----------------------->| (or gateway)   |----->|       |
+    |        |<-----------------------|                |      |       |
+    |        |  200                   +----------------+      +-------+
+    +--------+
+
+                Figure 1: Policy-driven issuance and access
+
+   1.  The client calls the RS with a token that does not cover the
+       call.
+
+   2.  The RS answers with the remediation challenge of [RARMETA],
+       naming the entry the client needs.
+
+   3.  The client requests a token for that entry.
+
+   4.  The AS splits the entry into cells as [ISSUANCE] does, applies
+       the type's mapping to each cell, and asks the PDP.  It issues a
+       token for what the PDP permits. *This step is what this binding
+       defines.*
+
+   5.  The client retries the call with the new token.
+
+   6.  The RS asks the PDP before permitting the call, in the vocabulary
+       the mapping defines (Section 11).
+
+   Steps 1 and 2 are absent when a client requests an entry without
+   having been refused, as with a standing grant.  Step 6 occurs on
+   every call the token covers.
+
+   Both decisions, whether to issue the token and whether to permit the
+   call, are policy decisions made by a PDP through the same
+   Authorization API.  The type's mapping is what lets the two be asked
+   in the same terms, so that policy about a type can be written once.
+
+   The PDP at step 4 and the PDP at step 6 need not be the same.  In a
+   cross-domain deployment the AS's PDP holds the policy of the
+   organization whose user or agent is asking, and the RS's PDP holds
+   the policy of the organization that owns the resource.  The mapping
+   gives them a common vocabulary without requiring a common policy.
+
+3.  Information Model
+
+   This binding exposes four input variables to expressions:
+
+   detail:  A map holding the entry being evaluated, with every member
+      it carries, including type, after any enrichment by the AS
+      (Section 3.5).
+
+   cell:  The cell being evaluated (Section 3.1): a map with a location
+      key (string), an action key (string), a datatype key (string) that
+      is present only when the cell has a datatype, and a name key
+      (string) holding the action name [ISSUANCE] forms for the cell:
+      the action alone, or the action and datatype joined by a colon.
+      For a type that declares authzen_cells, cell also has an item key
+      holding the list element the cell came from (Section 3.2).
+
+   token:  A map of the claims of the token about to be issued
+      (Section 3.4).
+
+   params:  The entry in the shape COAZ-MCP [COAZMCP] exposes for tools/
+      call: a map whose name is the tool's name for a type adopted from
+      an MCP tool and the entry's type otherwise, and whose arguments is
+      the entry without its type member.  It exists so that a mapping
+      written for an MCP tool runs unchanged when that tool is also used
+      as an authorization details type (Section 8.6).
+
+3.1.  Cells
+
+   The cells of an entry and their order are those of the Authorization
+   Detail Tuple section of [ISSUANCE], including its substitutions for
+   absent members: an absent locations takes each requested target, an
+   absent actions takes the reserved name authorization_detail, and an
+   absent datatypes yields cells without a datatype key.  Unless the
+   type declares authzen_cells (Section 3.2), this binding does not
+   change how many cells an entry has; it changes only how each cell
+   becomes evaluations.
+
+3.2.  Lists of Permissions
+
+   Some types put what the client wants in a list.  The files type of
+   Section 2.1 of [RFC9396] (Figure 4) is one:
+
+   {
+     "type": "https://scheme.example.org/files",
+     "locations": ["https://example.com/files"],
+     "permissions": [
+       { "path": "/myfiles/A", "access": ["read"] },
+       { "path": "/myfiles/A/X", "access": ["read", "write"] }
+     ]
+   }
+
+                        Figure 2: RFC 9396 Figure 4
+
+   This entry asks for three things: read /myfiles/A, read /myfiles/A/X,
+   and write /myfiles/A/X.  [ISSUANCE] only splits an entry along
+   locations, actions, and datatypes, so on its own it asks the PDP one
+   question about the whole entry, and one refused path refuses all of
+   them.
+
+   To let the AS grant some of them and not others, the type definer
+   declares the list in the type's metadata (Section 6):
+
+   "authzen_cells": {
+     "items": "permissions",
+     "locations": "path",
+     "actions": "access"
+   }
+
+   This tells the AS that each element of permissions is its own
+   request, that an element's path is its location, and that its access
+   is its actions.  The AS asks the PDP one question for each path and
+   access value, using the type's mapping (the default mapping, if none
+   is declared).  If the PDP denies write on /myfiles/A/X, the AS
+   removes write from that element and grants the rest (Section 8.4).
+
+   The members of authzen_cells are:
+
+   items:  REQUIRED.  String.  The name of the list: a member of the
+      entry whose value is an array of objects.
+
+   locations:  OPTIONAL.  String.  The name of the member of each
+      element that holds its locations.
+
+   actions:  OPTIONAL.  String.  The name of the member of each element
+      that holds its actions.
+
+   datatypes:  OPTIONAL.  String.  The name of the member of each
+      element that holds its datatypes.
+
+   locations, actions, and datatypes are named after the common data
+   fields of Section 2.2 of [RFC9396], and each says which member of an
+   element plays that field's role.  Each value is a member name, not a
+   path or an expression.  The member it names holds either a string,
+   which is one value, or a non-empty array of strings.
+
+   An element asks for every combination of its values, just as an entry
+   does.  For each element, in order, the AS forms one cell for each
+   combination of a location, an action, and a datatype (if there are
+   any datatypes):
+
+   *  If authzen_cells names a member for that field, the values come
+      from that member of the element.
+
+   *  If it does not, the values come from the entry, as [ISSUANCE]
+      forms them.
+
+   For the files entry above, that gives three cells: (/myfiles/A,
+   read), (/myfiles/A/X, read), and (/myfiles/A/X, write).
+
+   cell.item holds the element, so a declared mapping can read members
+   of it that authzen_cells does not name.  The default mapping needs
+   nothing more than cell.location and cell.name, so a type like files
+   needs no declared mapping.
+
+   The following are mapping errors (Section 10):
+
+   *  items is missing from the entry, is not an array of objects, or is
+      empty.
+
+   *  An element is missing a member that authzen_cells names, or that
+      member is not a string or a non-empty array of strings.
+
+   The AS MUST limit the number of cells it forms for one entry, and
+   MUST reject an entry over that limit with
+   invalid_authorization_details before asking the PDP, for the reasons
+   [ISSUANCE] gives under Request Amplification.
+
+   Declaring authzen_cells says two things about the type: that an
+   element asks for every combination of its values, and that removing
+   values or elements makes the grant smaller.  Both are true for files.
+   The second is not true for a bulk payment, where removing a line
+   changes the payment, or for a list of required approvers, where
+   removing one makes the grant bigger.  Types like those do not declare
+   it, and are granted all or nothing.
+
+   authzen_cells reaches one level down: the list is a member of the
+   entry, and the members it names are members of each element.  A list
+   inside an element is not split further; it is part of the element,
+   and is decided with it.  A type that needs to narrow at a deeper
+   level has other options:
+
+   *  The client sends several entries, each small enough to be decided
+      whole.
+
+   *  The type is decided whole, using for_each where it needs one
+      decision per element (Section 5).
+
+   *  The PDP returns the narrowed entry itself, in the
+      authorization_details key of [ISSUANCE] (Section 3.3).
+
+   *  The type definer reshapes the type, so that what should be
+      narrowed sits one level down.
+
+3.3.  Narrowing a List
+
+   When the PDP denies some cells of an entry whose type declares
+   authzen_cells, the AS removes what was denied.  This replaces "A
+   Denied Cell Narrows an Entry" of [ISSUANCE] for such an entry.  For
+   each element:
+
+   1.  Group the element's cells by the values they take from the
+       element.  Cells that differ only in values taken from the entry
+       are in the same group.  A group survives only if every cell in it
+       was permitted.
+
+   2.  If no group survives, remove the element.
+
+   3.  If the surviving groups are every combination of the values they
+       use, keep the element, with each named member reduced to those
+       values.
+
+   4.  Otherwise, replace the element with several copies of it, each
+       reduced as in step 3, that together hold exactly the surviving
+       groups.
+
+   A member that held a string still holds a string, and a member that
+   held an array still holds an array.  Nothing else in the entry or its
+   elements changes.  The AS never widens an element to cover a group
+   that did not survive, so it can never grant something the PDP did not
+   permit.
+
+   For files, each element names one path, so step 3 always applies:
+   denying write on /myfiles/A/X leaves that element with "access":
+   ["read"].  Step 4 is needed only when an element names two members
+   that each hold several values.  Suppose a type's element is:
+
+   { "paths": ["/a", "/b"], "access": ["read", "write"] }
+
+   with "locations": "paths" and "actions": "access", and the PDP denies
+   write on /b.  Three groups survive: (/a, read), (/a, write), and (/b,
+   read).  No single element holds exactly those, so the AS replaces it
+   with two, for example:
+
+   [
+     { "paths": ["/a"], "access": ["read", "write"] },
+     { "paths": ["/b"], "access": ["read"] }
+   ]
+
+   An entry with no elements left is dropped, like an entry whose cells
+   were all denied, and [ISSUANCE] says what happens if no entry is left
+   in the request.
+
+   A PDP may instead return the entry it permits, in the
+   authorization_details key of [ISSUANCE].  For an entry of such a
+   type, the structural check of [ISSUANCE] also requires that no
+   element grow:
+
+   *  Every member of the entry other than the list is unchanged.
+
+   *  Each returned element matches one requested element in every
+      member that authzen_cells does not name.
+
+   *  In each member that authzen_cells names, it holds at least one of
+      that requested element's values and no others, with the same JSON
+      type.
+
+   The returned list may hold more elements than the request did, and in
+   any order.
+
+3.4.  The Prospective Token
+
+   At issuance there is no token yet.  The AS binds token to the claims
+   it will place in the token it is about to issue: at least the
+   subject-identity claim (Section 8), client_id, and aud, and any other
+   claim it will mint that does not depend on the PDP's response.
+   Claims that the PDP's response would add, such as those of the claims
+   key of [ISSUANCE], are not available.
+
+   A mapping MUST use optional selection (.?) for any claim other than
+   the subject-identity claim, so that an AS that does not mint the
+   claim produces an absent value rather than a mapping error.
+
+3.5.  Enrichment
+
+   Section 7.1 of [RFC9396] allows an AS to enrich an entry with values
+   the user selects during the interaction, such as a specific record.
+   detail MUST be the entry after enrichment.  A mapping that selects a
+   member the client did not send, such as identifier, would otherwise
+   fail on every request from a client that relies on enrichment.
+
+4.  Expressions and Literals
+
+   This binding uses the framework's defaults unchanged: expressions are
+   written in CEL [CEL], a string value beginning with $ is an
+   expression, and $$ escapes a literal $. An expression yields *absent*
+   by CEL optional selection or by optional.none(), and the containing
+   member is omitted.
+
+   Every mapping in this binding, including the default, contains
+   expressions, so a conforming AS MUST include a CEL evaluator.  The AS
+   SHOULD compile a type's mapping when it adopts the type (Section 6)
+   rather than per request.
+
+5.  Mapping Envelopes
+
+   This binding permits both envelope keys defined by the framework:
+
+   *  evaluation, for a cell that needs one decision.  The default
+      mapping uses it, and it is RECOMMENDED for declared mappings that
+      need one decision.
+
+   *  evaluations, for a cell that needs several, such as a transfer
+      that must be authorized both as a debit of the source account and
+      as a payment to the payee.  The evaluations array MUST be a
+      literal array; an expression in its place is a mapping error, as
+      Section 2.6 of [COAZFW] requires.
+
+   Any other envelope key is a mapping error.
+
+   An entry of an evaluations array may carry for_each, as Section 2.7.1
+   of [COAZFW] defines it.  It repeats that evaluation once for each
+   element of a list in the entry (Section 8.3).  The AS MUST be
+   configured with a maximum number of evaluations per cell.  These
+   evaluations also count toward any limit it applies to the batch under
+   [ISSUANCE].
+
+   A cell is permitted only if all of its evaluations are permits, so
+   with for_each one denied element refuses the whole cell.  If a denied
+   element should instead remove just that element from the grant, the
+   type declares authzen_cells (Section 3.2) rather than using for_each.
+
+5.1.  Operations in Scope
+
+   The COAZ operation for this binding is *one cell of one entry*. A
+   mapping is applied once per cell, and the cell is permitted only if
+   every evaluation the mapping produces for it is a permit, which is
+   the fail-closed rule of the framework applied to the cell.
+
+   The number of cells is set by the entry, by [ISSUANCE], and by
+   authzen_cells where declared, not by the mapping.  That is how this
+   binding keeps the number of decisions fixed by the envelope, as the
+   framework requires, while an entry still yields as many questions as
+   its product contains.  How the cells of an entry combine into what is
+   granted, and what the AS does when some are denied, is defined by
+   [ISSUANCE] ("A Denied Cell Narrows an Entry") and is outside this
+   binding.
+
+   There is no pass-through set.  Every cell of every entry is
+   authorized.  An entry whose type the AS does not support is rejected
+   under Section 5 of [RFC9396] before any mapping is selected.
+
+6.  Declaring a Mapping
+
+   A type's mapping is published in the response of the
+   authorization_details_types_metadata_endpoint of [RARMETA], as a
+   member of the object describing that type:
+
+   authzen_mapping:  OPTIONAL.  A COAZ mapping, as defined by [COAZFW]
+      and constrained by this binding, for entries of this type.
+
+   authzen_cells:  OPTIONAL.  Names a list in entries of this type whose
+      elements are decided one by one (Section 3.2).  It can be declared
+      with or without authzen_mapping.
+
+   The AS selects the mapping for a type as follows:
+
+   1.  If the type's metadata object has an authzen_mapping member, use
+       it.
+
+   2.  Otherwise, use the default mapping (Section 7).
+
+   The mapping is not read from the type's schema.  A JSON Schema
+   describes the entry's members and is not a namespace this binding
+   controls, which is also why COAZ-MCP carries a tool's mapping in the
+   tool's _meta rather than in its input schema.
+
+   The mapping is authored by the type definer, which is the authority
+   for it as it is for the type's schema.  The type definer may be an
+   ecosystem, an RS, or an MCP server.  An AS operator *adopts* the
+   mapping in the same act by which it adopts the type's schema today,
+   and takes it on as configuration; the AS does not fetch a mapping
+   from a type definer at request time.  The AS's types metadata
+   endpoint is where others can read the mapping, not the source of its
+   authority.  Where one type is used by several RSs, possibly under
+   different operators, the type and its mapping are their shared
+   vocabulary.
+
+   The types metadata endpoint is not access-controlled.  Publishing a
+   mapping there discloses which members of a type the policy considers,
+   which is the shape of the authorization question and not the policy
+   that answers it.  An AS that considers even that shape sensitive can
+   omit authzen_mapping from the metadata it publishes; it needs only
+   its own configured copy.
+
+7.  Default Mapping
+
+   Where a type declares no mapping, the AS applies the following
+   default to each cell.  It is the per-cell mapping of the
+   Authorization Detail Tuple section of [ISSUANCE], expressed as a COAZ
+   mapping:
+
+   {
+     "evaluation": {
+       "action": { "name": "$cell.name" },
+       "resource": { "type": "$detail.type", "id": "$cell.location" }
+     }
+   }
+
+                       Figure 3: The default mapping
+
+   For example, the customer_information entry of Section 2.2 of
+   [RFC9396] (Figure 5) asks for read and write access to contacts and
+   photos:
+
+   {
+     "type": "customer_information",
+     "locations": ["https://example.com/customers"],
+     "actions": ["read", "write"],
+     "datatypes": ["contacts", "photos"]
+   }
+
+                        Figure 4: RFC 9396 Figure 5
+
+   The entry has one location, two actions, and two datatypes, so the AS
+   forms four cells and asks the PDP four questions.  Each has
+   resource.type customer_information and resource.id
+   https://example.com/customers:
+
+             +=============+===============+================+
+             | cell.action | cell.datatype | action.name    |
+             +=============+===============+================+
+             | read        | contacts      | read:contacts  |
+             +-------------+---------------+----------------+
+             | read        | photos        | read:photos    |
+             +-------------+---------------+----------------+
+             | write       | contacts      | write:contacts |
+             +-------------+---------------+----------------+
+             | write       | photos        | write:photos   |
+             +-------------+---------------+----------------+
+
+                                 Table 2
+
+   The first of them is:
+
+   {
+     "action": { "name": "read:contacts" },
+     "resource": {
+       "type": "customer_information",
+       "id": "https://example.com/customers"
+     }
+   }
+
+   If the PDP denies write:photos, the AS grants the other three.  One
+   entry cannot say "these three but not the fourth", so [ISSUANCE] has
+   the AS split them into several entries, in the shape of RFC 9396
+   Figure 6.
+
+   The subject and the top-level context are supplied by the AS, as
+   [ISSUANCE] defines (Section 8).  Where [ISSUANCE] declines to
+   compound a datatype into an action name (a datatypes value containing
+   a colon), cell.name is the action alone.
+
+   The default asks about the location, not about a specific resource.
+   A type whose decisions depend on a specific resource declares a
+   mapping (Section 8.5).
+
+8.  Declared Mappings
+
+   A type definer MAY declare a mapping for a type.  A declared mapping
+   overrides the default for every cell of every entry of that type, and
+   for no other type.
+
+   subject.id comes from the *subject-identity claim* of the token, as
+   COAZ-MCP [COAZMCP] defines it: sub, unless the deployment designates
+   an on-behalf-of claim in its place, for a token whose sub is the
+   agent rather than the user it acts for.  This document writes
+   $token.sub for it; where a claim C is designated, read $token.C.
+
+   subject.id is trust-anchored, enforced by verification.  A declared
+   mapping MAY set subject.id; if it does, it MUST set it to the
+   subject-identity claim, and the AS MUST verify that the resolved
+   value equals the subject [ISSUANCE] places in the request.  A
+   mismatch is a mapping error.  If a declared mapping omits subject or
+   subject.id, the AS supplies them as it would for the default mapping.
+
+   COAZ-MCP lets a declared mapping take subject.id from elsewhere in
+   some deployments.  This binding does not: the AS decides whom it is
+   issuing a token to, and a type definer cannot name someone else.
+
+   A declared mapping using the evaluations envelope MUST NOT set
+   subject in any entry of its evaluations array; the AS MUST treat one
+   that does as a mapping error.
+
+   Every attribute a declared mapping supplies other than the verified
+   subject.id, including subject.type and every properties member, is
+   untrusted input under Section 2.9 of [COAZFW].  A policy that grants
+   on the basis of an elevated role or privilege MUST rely on the
+   verified subject.id, not on a declared subject.type.
+
+8.1.  Payment Initiation
+
+   The payment_initiation entry of Section 2 of [RFC9396] (Figure 2):
+
+   {
+     "type": "payment_initiation",
+     "actions": ["initiate", "status", "cancel"],
+     "locations": ["https://example.com/payments"],
+     "instructedAmount": { "currency": "EUR", "amount": "123.50" },
+     "creditorName": "Merchant A",
+     "creditorAccount": { "iban": "DE02100100109307118603" },
+     "remittanceInformationUnstructured": "Ref Number Merchant"
+   }
+
+                        Figure 5: RFC 9396 Figure 2
+
+   What the policy cares about is the creditor and the amount.  Both are
+   type-specific members, and the default mapping does not look at them.
+   The declared mapping puts the creditor in the resource and the
+   amount, a parameter of the act, in action.properties:
+
+   {
+     "evaluation": {
+       "action": {
+         "name": "$cell.action",
+         "properties": {
+           "amount": "$detail.instructedAmount.amount",
+           "currency": "$detail.instructedAmount.currency"
+         }
+       },
+       "resource": {
+         "type": "creditor_account",
+         "id": "$detail.creditorAccount.iban"
+       },
+       "context": { "agent": "$token.?client_id" }
+     }
+   }
+
+            Figure 6: A declared mapping for payment_initiation
+
+   A mapping can branch per action where actions concern different
+   entities; a cancel cell, for instance, might be asked about the
+   payment rather than the creditor.  The CEL conditional operator
+   serves for that, as COAZ-MCP's examples show.
+
+   For the initiate cell of this entry, the AS produces:
+
+   {
+     "action": {
+       "name": "initiate",
+       "properties": { "amount": "123.50", "currency": "EUR" }
+     },
+     "resource": {
+       "type": "creditor_account",
+       "id": "DE02100100109307118603"
+     },
+     "context": { "agent": "fintech-app" }
+   }
+
+8.2.  Two Decisions per Cell
+
+   An instant transfer type, illustrative and not from [RFC9396].  Its
+   entries carry no common data fields at all:
+
+   {
+     "type": "https://scheme.example.org/instant_transfer",
+     "debtor_account": { "account_id": "acc-7731" },
+     "creditor_account": { "pix_key": "merchant@example.com" },
+     "instructed_amount": { "amount": "250.00", "currency": "BRL" }
+   }
+
+                    Figure 7: An instant transfer entry
+
+   With no actions, the entry is one cell with the action
+   authorization_detail (Section 3.1).  The transfer has to be allowed
+   twice: as a debit of the source account, and as a payment to the
+   payee.  The mapping ignores the cell's action and asks both
+   questions:
+
+   {
+     "evaluations": {
+       "context": { "agent": "$token.?client_id" },
+       "evaluations": [
+         {
+           "action": {
+             "name": "debit",
+             "properties": {
+               "amount": "$detail.instructed_amount.amount",
+               "currency": "$detail.instructed_amount.currency"
+             }
+           },
+           "resource": {
+             "type": "account",
+             "id": "$detail.debtor_account.account_id"
+           }
+         },
+         {
+           "action": {
+             "name": "pay",
+             "properties": {
+               "amount": "$detail.instructed_amount.amount",
+               "currency": "$detail.instructed_amount.currency"
+             }
+           },
+           "resource": {
+             "type": "pix_key",
+             "id": "$detail.creditor_account.pix_key"
+           }
+         }
+       ]
+     }
+   }
+
+          Figure 8: A declared mapping with two decisions per cell
+
+   The AS grants the entry only if the PDP permits both.
+
+8.3.  One Decision per Element, Decided Whole
+
+   The HelseID trust framework type in Appendix A of [RARMETA] lists the
+   care units a practitioner needs access to, in a patients array.
+   [RARMETA] gives the type's schema but no example entry, so the
+   following is illustrative, and leaves out the type's other required
+   members (practitioner and care_relationship):
+
+   {
+     "type": "nhn:tillitsrammeverk:parameters",
+     "patients": [
+       {
+         "point_of_care": { "id": "4001", "system": "urn:example" },
+         "department": { "id": "D-12", "system": "urn:example" }
+       },
+       {
+         "point_of_care": { "id": "4001", "system": "urn:example" },
+         "department": { "id": "D-31", "system": "urn:example" }
+       }
+     ]
+   }
+
+                   Figure 9: An entry with two care units
+
+   The mapping asks one question per care unit.  The action name and
+   resource type are illustrative:
+
+   {
+    "evaluations": {
+     "context": { "agent": "$token.?client_id" },
+     "evaluations": [
+      {
+       "for_each": "$detail.patients",
+       "action": { "name": "access" },
+       "resource": {
+        "type": "department",
+        "id": "$item.department.id",
+        "properties": {
+         "point_of_care": "$item.point_of_care.id"
+        }
+       }
+      }
+     ]
+    }
+   }
+
+                Figure 10: A declared mapping using for_each
+
+   For the entry above, the AS sends two evaluations, one with
+   resource.id D-12 and one with D-31.  Because of for_each, the entry
+   is granted only if both are permitted.
+
+   If access to just one of the units would still be useful to the
+   client, the type definer declares "authzen_cells": {"items":
+   "patients"} instead, and writes the same mapping without for_each,
+   using cell.item where it used item.  A denied unit is then removed
+   from the entry, and the other is granted.
+
+8.4.  Files
+
+   The files entry of Section 2.1 of [RFC9396] (Figure 4):
+
+   {
+     "type": "https://scheme.example.org/files",
+     "locations": ["https://example.com/files"],
+     "permissions": [
+       { "path": "/myfiles/A", "access": ["read"] },
+       { "path": "/myfiles/A/X", "access": ["read", "write"] }
+     ]
+   }
+
+   The type declares authzen_cells and no mapping:
+
+   "authzen_cells": {
+     "items": "permissions",
+     "locations": "path",
+     "actions": "access"
+   }
+
+           Figure 11: The authzen_cells member for the files type
+
+   The AS forms three cells, and the default mapping turns each into one
+   evaluation:
+
+                      +===============+=============+
+                      | cell.location | cell.action |
+                      +===============+=============+
+                      | /myfiles/A    | read        |
+                      +---------------+-------------+
+                      | /myfiles/A/X  | read        |
+                      +---------------+-------------+
+                      | /myfiles/A/X  | write       |
+                      +---------------+-------------+
+
+                                  Table 3
+
+   If the PDP denies write on /myfiles/A/X, the AS removes write from
+   that element (Section 3.3) and grants:
+
+   {
+     "type": "https://scheme.example.org/files",
+     "locations": ["https://example.com/files"],
+     "permissions": [
+       { "path": "/myfiles/A", "access": ["read"] },
+       { "path": "/myfiles/A/X", "access": ["read"] }
+     ]
+   }
+
+              Figure 12: The files entry after one denied cell
+
+8.5.  Class and Instance
+
+   The customer_information type of Section 2.2 of [RFC9396], with
+   identifier allowed.  A client asking for a standing grant sends an
+   entry like Figure 5 of RFC 9396, with no identifier:
+
+   {
+     "type": "customer_information",
+     "locations": ["https://example.com/customers"],
+     "actions": ["read"],
+     "datatypes": ["contacts"]
+   }
+
+   A client that wants access to one customer sends the same entry with
+   "identifier": "c-77" added, or the AS adds it when the user picks the
+   customer during the interaction (Section 3.5).  The mapping asks
+   about the collection in the first case and about the customer in the
+   second:
+
+   {
+    "evaluation": {
+     "action": { "name": "$cell.name" },
+     "resource": {
+      "type":
+       "$has(detail.identifier) ? 'customer' : 'customer_information'",
+      "id":
+       "$has(detail.identifier) ? detail.identifier : cell.location"
+     }
+    }
+   }
+
+                Figure 13: One mapping, two levels of detail
+
+   For the standing grant, the PDP is asked read:contacts on
+   customer_information:https://example.com/customers, which a policy
+   may answer by role.  For the one customer, it is asked read:contacts
+   on customer:c-77, which a policy may answer by the subject's
+   relationship to that customer.  A PDP that does not hold the relation
+   between a customer and the collection can be given it by the mapping,
+   as a resource property set only when identifier is present.
+
+   A token granted on the class does not cover every customer in it.
+   The RS still decides each call itself (Section 11).
+
+8.6.  MCP Tools as Authorization Details Types
+
+   An MCP tool can be used as an authorization details type: its type is
+   a URI naming the tool, its members are the tool's arguments, and its
+   schema is the tool's inputSchema.  An AS that adopts a tool as a type
+   takes the tool's declared mapping, under the net.openid.authzen/coaz-
+   mcp key of the tool's _meta [COAZMCP], as the type's authzen_mapping,
+   in the same act by which it takes the tool's inputSchema as the
+   type's schema.
+
+   The params variable lets that mapping run unchanged at the AS:
+   params.name is the tool's name and params.arguments is the entry
+   without its type, as they would be in a tools/call at an MCP gateway.
+   The one difference is the subject.  A COAZ-MCP mapping MAY take
+   subject.id from outside the token for some deployments; this binding
+   does not allow that (Section 8), so such a mapping is a mapping error
+   at the AS.
+
+   An entry built from the arguments of a specific call, such as one an
+   MCP gateway puts in a remediation challenge, gives the AS a decision
+   on those concrete arguments at issuance, which it otherwise does not
+   have.
+
+9.  AS Behavior
+
+   When an AS processes a token request carrying authorization_details
+   under [ISSUANCE], it MUST, for each entry:
+
+   1.  Apply any enrichment (Section 3.5).
+
+   2.  Select the type's mapping (Section 6).
+
+   3.  Form the entry's cells (Section 3.1), or, for a type that
+       declares authzen_cells, as Section 3.2 defines.
+
+   4.  For each cell, populate the input variables (Section 3), resolve
+       the mapping, verify the trust-anchored subject.id (Section 8),
+       and add the resulting evaluations to the batch in place of the
+       evaluation [ISSUANCE] would form for that cell.
+
+   The AS then sends the batch, including the gate tuples [ISSUANCE]
+   defines, and composes the result as [ISSUANCE] defines, treating a
+   cell as permitted only if every evaluation the mapping produced for
+   it is a permit.  An entry of a type that declares authzen_cells is
+   narrowed as Section 3.3 defines.  The response shaping and no-
+   broadening rules of [ISSUANCE] are unchanged, and its structural
+   check is unchanged except as Section 3.3 adds to it.
+
+10.  Error Handling
+
+   The framework's three categories are reported as follows.
+
+    +======================+=========================================+
+    | Category             | Reported as                             |
+    +======================+=========================================+
+    | Mapping error        | invalid_authorization_details [RFC9396] |
+    +----------------------+-----------------------------------------+
+    | Authorization denial | As [ISSUANCE] defines for denied cells  |
+    |                      | and gates                               |
+    +----------------------+-----------------------------------------+
+    | PDP communication    | As [ISSUANCE] defines: HTTP 503 with    |
+    | error                | Retry-After                             |
+    +----------------------+-----------------------------------------+
+
+                                 Table 4
+
+   A mapping error is reported as invalid_authorization_details because
+   the entry, as received and enriched, cannot be evaluated; the client
+   can do nothing with it but change the entry.  An AS MUST NOT relay
+   the text of a mapping error to the client, for the same reason
+   [ISSUANCE] forbids relaying PDP reasons.
+
+11.  Authorization at the Resource Server
+
+   This section is non-normative.
+
+   This binding governs issuance.  It does not change how an RS
+   authorizes a call.  A token issued under it is evidence of what was
+   granted, not that a given call is permitted now: policy and
+   relationships can change during the token's life, and a grant on a
+   class of resources does not cover every member of it.  The RS decides
+   each call as it otherwise would.
+
+   The mapping is still useful to the RS as a vocabulary.  It states the
+   questions a decision about the type turns on, so an RS that asks its
+   PDP in the same terms lets one policy answer both decisions.  An RS
+   that defined the type can write those calls in its own code.
+
+   A PEP that did not define the type, such as a gateway in front of the
+   RS, can apply the mapping itself once it has an entry for the call.
+   Where the call carries the entry's members directly, as the arguments
+   of an MCP tools/call do (Section 8.6), that is straightforward; COAZ-
+   MCP [COAZMCP] covers that case.  How any other HTTP request
+   corresponds to an entry is outside this document.
+
+12.  Guidance for Mapping Authors
+
+   This section is non-normative.
+
+    +================+=====================+==========================+
+    | The member is  | Put it in           | Example                  |
+    +================+=====================+==========================+
+    | An entity the  | resource (type and  | creditor_account:DE02... |
+    | decision is    | id)                 |                          |
+    | about          |                     |                          |
+    +----------------+---------------------+--------------------------+
+    | The specific   | resource.id, from   | customer:c-77            |
+    | resource, when | identifier          |                          |
+    | the entry      |                     |                          |
+    | names one      |                     |                          |
+    +----------------+---------------------+--------------------------+
+    | A quantity or  | action.properties   | {"amount": "123.50",     |
+    | parameter of   |                     | "currency": "EUR"}       |
+    | the act        |                     |                          |
+    +----------------+---------------------+--------------------------+
+    | A second       | A second evaluation | a debit of the source    |
+    | entity the act |                     | and a payment to the     |
+    | touches        |                     | payee                    |
+    +----------------+---------------------+--------------------------+
+    | A filter the   | resource.properties | a sensitivity filter on  |
+    | client placed  |                     | a records request        |
+    | on its request |                     |                          |
+    +----------------+---------------------+--------------------------+
+    | An assertion   | subject.properties  | a practitioner role      |
+    | about who is   | or context          |                          |
+    | asking         |                     |                          |
+    +----------------+---------------------+--------------------------+
+
+                                  Table 5
+
+   Entities belong in the five-tuple because every PDP, including one
+   that reasons over relationships, can use them.  A quantity does not:
+   an amount has no identity and no relationships, and a relationship-
+   based engine takes such a value as request context for a condition
+   rather than as an object.  Section 5.3.1 of [AUTHZEN] provides for it
+   directly: action properties "can include ... parameters of the action
+   that is being requested."
+
+   Do not reduce a value the policy might compare into a category in the
+   mapping.  A mapping that sends "sensitivity": "high" for any amount
+   over a threshold lets the PDP distinguish small payments from large
+   ones, but not 25,000 from 60,000.  COAZ-MCP's discussion of
+   authorization granularity applies equally here: an input a mapping
+   does not project is not evaluated by the PDP.
+
+   An assertion about who is asking, carried in an entry, is client-
+   supplied and untrusted.  The AS has to verify it against an
+   authoritative source; the mapping cannot make it trustworthy.
+
+13.  Security Considerations
+
+13.1.  Trust in the Type Definer
+
+   A declared mapping determines what the PDP is asked.  A mapping that
+   omits a decision-critical member, or projects it lossily, yields
+   permits that do not reflect that member.  An AS that adopts a type
+   relies on the type definer for its mapping, and the trust it places
+   there is the same trust it already places in the type's schema;
+   deployments SHOULD review a mapping when adopting a type, as they
+   would review the schema.
+
+   A type definer that is also the RS addressed by the resulting token
+   can, by a poor mapping, only weaken tokens addressed to itself,
+   provided the AS restricts each token's audience to the evaluated
+   resource as [ISSUANCE] requires.
+
+13.2.  Entries Are Client-Supplied
+
+   Every entry reaches the AS through the client, including one an RS
+   built for a remediation challenge, and the client can alter it.  The
+   AS evaluates the entry it receives, so an altered entry yields at
+   most a token for what the altered entry describes, and only if policy
+   permits that.
+
+13.3.  Staleness
+
+   A permit at issuance holds for the life of the token, and policy or
+   relationships can change in that time.  The RS's own authorization of
+   each call (Section 11) is what bounds the consequence.  This binding
+   does not make an issuance decision a substitute for a decision at the
+   RS.
+
+13.4.  Fail-Closed Enforcement
+
+   As the framework requires, a mapping error, a denial, or a PDP
+   communication failure results in the cell, and therefore the
+   corresponding part of the grant, being refused.
+
+14.  IANA Considerations
+
+   This document has no IANA actions.
+
+   [RARMETA] does not establish a registry for the members of an
+   authorization details type metadata object.  Should it establish one,
+   authzen_mapping (Section 6) is a candidate for registration there.
+
+15.  References
+
+15.1.  Normative References
+
+   [AUTHZEN]  OpenID Foundation AuthZEN Working Group, "Authorization
+              API 1.0", 11 January 2026, <https://openid.net/specs/
+              authorization-api-1_0-final.html>.
+
+   [CEL]      Google, "Common Expression Language", 2024,
+              <https://cel.dev/>.
+
+   [COAZFW]   Olivier, A. and A. Tulshibagwale, "COAZ: A Framework for
+              Mapping Information Models to AuthZEN Authorization
+              Requests", 2026, <https://openid.github.io/authzen/
+              authzen-coaz-framework-1_0.html>.
+
+   [ISSUANCE] Gazitt, O., "AuthZEN Profile for OAuth 2.0 Token
+              Issuance", 2026, <https://openid.github.io/authzen/
+              authzen-oauth-token-issuance-1_0.html>.
+
+   [RARMETA]  Zehavi, Y., "OAuth 2.0 RAR Metadata and Error
+              Remediation", Work in Progress, Internet-Draft, draft-
+              ietf-oauth-rar-metadata-remediation-00, 23 August 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
+              rar-metadata-remediation-00>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC9396]  Lodderstedt, T., Richer, J., and B. Campbell, "OAuth 2.0
+              Rich Authorization Requests", RFC 9396,
+              DOI 10.17487/RFC9396, May 2023,
+              <https://www.rfc-editor.org/rfc/rfc9396>.
+
+15.2.  Informative References
+
+   [AUTHMETA] Zehavi, Y., "OAuth 2.0 Authority Metadata", Work in
+              Progress, Internet-Draft, draft-zehavi-oauth-authority-
+              metadata-00, 11 October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-
+              authority-metadata-00>.
+
+   [COAZMCP]  Tulshibagwale, A. and A. Olivier, "COAZ-MCP 2026-07-28:
+              COAZ Binding for the Model Context Protocol 2026-07-28",
+              2026, <https://openid.github.io/authzen/authzen-coaz-mcp-
+              binding-1_0.html>.
+
+   [MCP]      "Model Context Protocol Specification, Version
+              2026-07-28", 2026, <https://modelcontextprotocol.io/
+              specification/2026-07-28>.
+
+   [RFC9728]  Jones, M.B., Hunt, P., and A. Parecki, "OAuth 2.0
+              Protected Resource Metadata", RFC 9728,
+              DOI 10.17487/RFC9728, April 2025,
+              <https://www.rfc-editor.org/rfc/rfc9728>.
+
+Appendix A.  Relationship to Other Specifications
+
+A.1.  COAZ Framework and COAZ-MCP
+
+   This document is a binding of [COAZFW] and follows the structure of
+   [COAZMCP].  It reuses COAZ-MCP's params variable and its subject-
+   identity claim, so that a tool's declared mapping, carried in the
+   tool's _meta, can be adopted as a type's authzen_mapping and used
+   unchanged (Section 8.6).
+
+A.2.  AuthZEN Profile for OAuth 2.0 Token Issuance
+
+   [ISSUANCE] defines the issuance decision this binding plugs into: the
+   batch, the gate tuples, the cell decomposition, and how decisions
+   shape the token.  This binding replaces the per-cell mapping for
+   types that declare a mapping; its default mapping is that per-cell
+   mapping.  For types that declare authzen_cells, it also changes how
+   an entry is split into cells and how a denied cell narrows it, and
+   adds to the structural check.
+
+A.3.  OAuth 2.0 RAR Metadata and Error Remediation
+
+   [RARMETA] defines the types metadata endpoint where a mapping is
+   published, and the remediation challenge with which an RS tells a
+   client which entry to request.  It defines no consumer of the types
+   metadata within its own flow; this binding adds one, the AS's
+   issuance decision.
+
+A.4.  OAuth 2.0 Authority Metadata
+
+   [AUTHMETA] publishes, in protected resource metadata [RFC9728], what
+   the actions of a scope or authorization details type mean.  That is
+   information a PDP can use when answering; a mapping is how a PEP
+   forms the question.  The two are complementary and independent.
+
+Appendix B.  Open Issues
+
+   This section is to be removed before publication.  Each item is
+   tracked as an issue in the editor's repository.
+
+   1.  Should the default mapping use identifier as resource.id when it
+       is present? (#15 (https://github.com/ogazitt/oauth-authzen/
+       issues/15)) Types built only from common data fields would then
+       get instance-level questions at the RS without a declared
+       mapping.  The default can only use the type as resource.type, so
+       a collection and its members would share a type and differ only
+       by identifier.
+
+   2.  [RARMETA] has no extension point for type metadata members, so
+       authzen_mapping has no registered home. (#16
+       (https://github.com/ogazitt/oauth-authzen/issues/16))
+
+   3.  for_each (Section 5) depends on a change to the COAZ Framework
+       that has been proposed but not yet merged (openid/authzen#810
+       (https://github.com/openid/authzen/pull/810)). authzen_cells
+       (Section 3.2) changes how [ISSUANCE] splits an entry into cells
+       and narrows it, and [ISSUANCE] does not yet say that a binding
+       may do so. (#17 (https://github.com/ogazitt/oauth-authzen/
+       issues/17))
+
+   4.  Should the mapping be able to name the claims it requires of the
+       prospective token, instead of relying on optional selection? (#18
+       (https://github.com/ogazitt/oauth-authzen/issues/18))
+
+   5.  authzen_cells narrows one level down (Section 3.2).  Is there a
+       deployed type that needs to narrow a list inside an element,
+       which none of the options listed there serves? (#22
+       (https://github.com/ogazitt/oauth-authzen/issues/22))
+
+Appendix C.  Acknowledgments
+
+   The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex
+   Olivier, and builds on Yaron Zehavi's work on authorization details
+   type metadata and remediation.
+
+Appendix D.  Document History
+
+D.1.  -01
+
+   *  Scoped to token issuance.  The AS is the only enforcement point
+      this document defines; the RS's use of the mapping is described in
+      a non-normative section (Section 11).
+
+   *  Permits for_each in an evaluations entry, for one decision per
+      list element with the entry decided whole (Section 5).
+
+   *  Adds authzen_cells, which lets a type declare a list whose
+      elements are decided one by one, each with its own locations,
+      actions, and datatypes, and defines how a denied cell narrows or
+      splits an element (Section 3.2, Section 3.3).
+
+   *  Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from
+      its _meta, and is no longer read from a type's schema; params
+      matches a tools/call; subject.id uses the subject-identity claim.
+
+   *  Requires optional selection for every token claim other than the
+      subject-identity claim.
+
+   *  Adds a worked example of the default mapping, and opens each
+      example with the entry it is about.
+
+D.2.  -00
+
+   *  Initial version.
+
+Appendix E.  Notices
+
+   Copyright (c) 2026 The OpenID Foundation.
+
+   The OpenID Foundation (OIDF) grants to any Contributor, developer,
+   implementer, or other interested party a non-exclusive, royalty free,
+   worldwide copyright license to reproduce, prepare derivative works
+   from, distribute, perform and display, this Implementers Draft, Final
+   Specification, or Final Specification Incorporating Errata
+   Corrections solely for the purposes of (i) developing specifications,
+   and (ii) implementing Implementers Drafts, Final Specifications, and
+   Final Specification Incorporating Errata Corrections based on such
+   documents, provided that attribution be made to the OIDF as the
+   source of the material, but that such attribution does not indicate
+   an endorsement by the OIDF.
+
+   The technology described in this specification was made available
+   from contributions from various sources, including members of the
+   OpenID Foundation and others.  Although the OpenID Foundation has
+   taken steps to help ensure that the technology is available for
+   distribution, it takes no position regarding the validity or scope of
+   any intellectual property or other rights that might be claimed to
+   pertain to the implementation or use of the technology described in
+   this specification or the extent to which any license under such
+   rights might or might not be available; neither does it represent
+   that it has made any independent effort to identify any such rights.
+   The OpenID Foundation and the contributors to this specification make
+   no (and hereby expressly disclaim any) warranties (express, implied,
+   or otherwise), including implied warranties of merchantability, non-
+   infringement, fitness for a particular purpose, or title, related to
+   this specification, and the entire risk as to implementing this
+   specification is assumed by the implementer.  The OpenID Intellectual
+   Property Rights policy (found at openid.net) requires contributors to
+   offer a patent promise not to assert certain patent claims against
+   other contributors and against implementers.  OpenID invites any
+   interested party to bring to its attention any copyrights, patents,
+   patent applications, or other proprietary rights that may cover
+   technology that may be required to practice this specification.
+
+Author's Address
+
+   Omri Gazitt
+   Independent
+   Email: ogazitt@gmail.com
