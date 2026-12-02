@@ -1821,7 +1821,12 @@ Claims that the PDP's response would add, such as those of the <code>claims</cod
 of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
 <p id="section-3.4-2">A mapping MUST use optional selection (<code>.?</code>) for any claim other than the
 subject-identity claim, so that an AS that does not mint the claim produces
-an absent value rather than a mapping error.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+an absent value rather than a mapping error. A claim that is absent is left
+out of the request, not refused. A policy that requires the claim must deny
+when it is absent.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">A mapping does not list the claims it needs. Optional selection already
+keeps a mapping usable on an AS that does not mint a claim, without a new
+metadata member or a check between the type definer and the AS.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="enrichment">
@@ -2908,9 +2913,11 @@ an issue in the editor's repository.<a href="#appendix-C-1" class="pilcrow">¶</
 (<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)
 Carrying the mapping in the type's <code>schema</code> instead was dropped for the
 reason COAZ-MCP moved to <code>_meta</code> (<a href="#declaring" class="auto internal xref">Section 6</a>).
-<strong>Proposed resolution:</strong> ask <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> for a registry of type metadata
-members and a rule that a consumer ignores members it does not
-understand, and register both members there (<a href="#iana-considerations" class="auto internal xref">Section 14</a>).<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+<strong>Proposed resolution:</strong> <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> adds a rule that a consumer ignores
+type metadata members it does not understand, with a registry of members
+as a complement, and both members are registered there
+(<a href="#iana-considerations" class="auto internal xref">Section 14</a>). Requested of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> in
+<a href="https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/issues/19">its issue #19</a>.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-2.2">
           <p id="appendix-C-2.2.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
@@ -2919,22 +2926,14 @@ has been proposed but not yet merged
 <code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
 into cells and narrows it, which depends on a change to <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
 that lets a binding do so
-(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/25">#25</a>)<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1">Should the mapping be able to name the claims it requires of the
-prospective token, instead of relying on optional selection?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)
-<strong>Proposed resolution:</strong> no. Every mapping uses optional selection for
-any claim other than the subject-identity claim
-(<a href="#prospective-token" class="auto internal xref">Section 3.4</a>), which needs no new member and no negotiation
-between a type definer and an AS.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-C-2.4">
-          <p id="appendix-C-2.4.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
+          <p id="appendix-C-2.3.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
 deployed type that needs to narrow a list inside an element, which none
 of the options listed there serves?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
