@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests - Draft 1</title>
+<meta content="Omri Gazitt" name="author">
+<meta content="
+       This specification defines COAZ-RAR, the COAZ binding, as defined by the COAZ
+Framework  , for OAuth 2.0 Rich Authorization Requests  .
+An authorization details type is typically defined by one party and processed
+by another: the authorization server that decides whether to grant an entry of
+that type. This binding lets the definer of a type publish, once, how an entry
+of that type maps onto an OpenID AuthZEN Authorization API request  .
+The authorization server applies that mapping at token issuance, under the
+AuthZEN profile for OAuth 2.0 token issuance  , so that the Policy
+Decision Point is asked about what the entry actually requests. The mapping is
+published as a member of the type's entry in the authorization details types
+metadata defined by  . 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="authorization" name="keyword">
+<meta content="AuthZEN" name="keyword">
+<meta content="OAuth" name="keyword">
+<meta content="rich authorization requests" name="keyword">
+<meta content="fine-grained authorization" name="keyword">
+<meta content="draft-gazitt-authzen-coaz-rar-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.1
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.1.1
+    natsort 8.4.0
+    platformdirs 4.14.7
+    pycountry 24.6.1
+    PyYAML 6.0.3
+    requests 2.33.1
+    wcwidth 0.9.4
+-->
+<link href="draft-gazitt-authzen-coaz-rar.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+/* Appended to i-d-template's lib/v3.css when building the editor's copy. */
+
+/* That stylesheet gives the paragraph after the Abstract heading a larger
+   lede treatment, which only reads as deliberate when the abstract is a
+   single paragraph. These abstracts are not, so the first paragraph came out
+   two points bigger than the two below it. */
+#abstract + p {
+  font-size: inherit;
+  line-height: inherit;
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left"></td>
+<td class="center">coaz-rar</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Gazitt</td>
+<td class="center">Standards Track</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">OpenID AuthZEN</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-02" class="published">2 December 2026</time>
+    </dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">O. Gazitt</div>
+<div class="org">Independent</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests - Draft 1</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This specification defines COAZ-RAR, the COAZ binding, as defined by the COAZ
+Framework <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>, for OAuth 2.0 Rich Authorization Requests <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>.
+An authorization details type is typically defined by one party and processed
+by another: the authorization server that decides whether to grant an entry of
+that type. This binding lets the definer of a type publish, once, how an entry
+of that type maps onto an OpenID AuthZEN Authorization API request <span>[<a href="#AUTHZEN" class="cite xref">AUTHZEN</a>]</span>.
+The authorization server applies that mapping at token issuance, under the
+AuthZEN profile for OAuth 2.0 token issuance <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, so that the Policy
+Decision Point is asked about what the entry actually requests. The mapping is
+published as a member of the type's entry in the authorization details types
+metadata defined by <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-requirements-notation-and-c" class="internal xref">Requirements Notation and Conventions</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-relationship-to-the-coaz-fr" class="internal xref">Relationship to the COAZ Framework</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.1">
+                <p id="section-toc.1-1.2.2.1.1"><a href="#section-2.1" class="auto internal xref">2.1</a>.  <a href="#name-architecture" class="internal xref">Architecture</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-information-model" class="internal xref">Information Model</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-cells" class="internal xref">Cells</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-lists-of-permissions" class="internal xref">Lists of Permissions</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-narrowing-a-list" class="internal xref">Narrowing a List</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-the-prospective-token" class="internal xref">The Prospective Token</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-enrichment" class="internal xref">Enrichment</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-expressions-and-literals" class="internal xref">Expressions and Literals</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-mapping-envelopes" class="internal xref">Mapping Envelopes</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-operations-in-scope" class="internal xref">Operations in Scope</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-declaring-a-mapping" class="internal xref">Declaring a Mapping</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-default-mapping" class="internal xref">Default Mapping</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-declared-mappings" class="internal xref">Declared Mappings</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-payment-initiation" class="internal xref">Payment Initiation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-two-decisions-per-cell" class="internal xref">Two Decisions per Cell</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
+                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-one-decision-per-element-de" class="internal xref">One Decision per Element, Decided Whole</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.4">
+                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-files" class="internal xref">Files</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.5">
+                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-class-and-instance" class="internal xref">Class and Instance</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.6">
+                <p id="section-toc.1-1.8.2.6.1"><a href="#section-8.6" class="auto internal xref">8.6</a>.  <a href="#name-mcp-tools-as-authorization-" class="internal xref">MCP Tools as Authorization Details Types</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-as-behavior" class="internal xref">AS Behavior</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-error-handling" class="internal xref">Error Handling</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-authorization-at-the-resour" class="internal xref">Authorization at the Resource Server</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-guidance-for-mapping-author" class="internal xref">Guidance for Mapping Authors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-trust-in-the-type-definer" class="internal xref">Trust in the Type Definer</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-entries-are-client-supplied" class="internal xref">Entries Are Client-Supplied</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
+                <p id="section-toc.1-1.13.2.3.1"><a href="#section-13.3" class="auto internal xref">13.3</a>.  <a href="#name-staleness" class="internal xref">Staleness</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.4">
+                <p id="section-toc.1-1.13.2.4.1"><a href="#section-13.4" class="auto internal xref">13.4</a>.  <a href="#name-fail-closed-enforcement" class="internal xref">Fail-Closed Enforcement</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.1">
+                <p id="section-toc.1-1.15.2.1.1"><a href="#section-15.1" class="auto internal xref">15.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.2">
+                <p id="section-toc.1-1.15.2.2.1"><a href="#section-15.2" class="auto internal xref">15.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-relationship-to-other-speci" class="internal xref">Relationship to Other Specifications</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.1">
+                <p id="section-toc.1-1.16.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-coaz-framework-and-coaz-mcp" class="internal xref">COAZ Framework and COAZ-MCP</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.2">
+                <p id="section-toc.1-1.16.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-authzen-profile-for-oauth-2" class="internal xref">AuthZEN Profile for OAuth 2.0 Token Issuance</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.3">
+                <p id="section-toc.1-1.16.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-oauth-20-rar-metadata-and-e" class="internal xref">OAuth 2.0 RAR Metadata and Error Remediation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.4">
+                <p id="section-toc.1-1.16.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-oauth-20-authority-metadata" class="internal xref">OAuth 2.0 Authority Metadata</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
+            <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
+            <p id="section-toc.1-1.20.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.1">
+                <p id="section-toc.1-1.20.2.1.1"><a href="#appendix-E.1" class="auto internal xref">E.1</a>.  <a href="#name-01" class="internal xref">-01</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.2">
+                <p id="section-toc.1-1.20.2.2.1"><a href="#appendix-E.2" class="auto internal xref">E.2</a>.  <a href="#name-00" class="internal xref">-00</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
+            <p id="section-toc.1-1.21.1"><a href="#appendix-F" class="auto internal xref">Appendix F</a>.  <a href="#name-notices" class="internal xref">Notices</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
+            <p id="section-toc.1-1.22.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Rich Authorization Requests <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> let a client ask for structured,
+fine-grained access: a payment to a named creditor for a stated amount, read
+access to one patient's records, a set of file paths. Each entry in an
+<code>authorization_details</code> array has a <code>type</code>, and the type determines which
+members the entry may carry and what they mean.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">A type is usually defined by someone other than the authorization server (AS)
+that processes it. Open banking and health ecosystems define types that many
+servers must handle, which is why <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends
+collision-resistant type names for APIs "expected to be deployed across
+different servers." The resource server (RS) whose API a type describes is
+another definer. So is a Model Context Protocol <span>[<a href="#MCP" class="cite xref">MCP</a>]</span> server, whose tools
+are type definitions in all but name.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">RFC 9396 leaves the decision to grant an entry to each AS. Two pieces of
+adjacent work narrow that gap from different sides:<a href="#section-1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-4.1">
+          <p id="section-1-4.1.1">The AuthZEN profile for OAuth 2.0 token issuance <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> lets an AS
+externalize the issuance decision to a Policy Decision Point (PDP). It
+decomposes an entry along RFC 9396's common data fields (<code>locations</code>,
+<code>actions</code>, <code>datatypes</code>) and asks one question per cell. It does not decompose
+<code>identifier</code>, <code>privileges</code>, or any type-specific member, so for a type whose
+meaning lives in its own members, such as the creditor and amount of a
+payment, the PDP never sees what the decision is about.<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-4.2">
+          <p id="section-1-4.2.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> defines an AS metadata endpoint that publishes a JSON Schema for
+each type, and a challenge with which an RS that refuses a call tells the
+client exactly which entry to request.<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-5">Neither says how an entry of a given type becomes an authorization question.
+The party that knows is the type's definer. The COAZ Framework <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>
+exists for exactly this split between a party that describes an operation and
+a party that enforces it: COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> lets an MCP server declare, in
+a tool's metadata, how a call to that tool maps onto an AuthZEN request,
+so that a gateway with no knowledge of the server's business logic can
+enforce it.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">This specification is COAZ-RAR, the COAZ binding for authorization details. It
+treats an authorization details type as the operation description, and the
+types metadata of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> as the place a mapping is published. The AS
+applies the mapping at issuance, to each cell of each requested entry, in
+place of the per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. It is a companion to
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. Apart from the mapping, it changes <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> only for a type
+that declares <code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The RS still decides each call for itself (<a href="#call-time" class="auto internal xref">Section 11</a>). The mapping helps
+there only as a shared vocabulary: it states the questions a decision about
+the type turns on, so the RS can ask its PDP in the same terms.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<div id="requirements-notation-and-conventions">
+<section id="section-1.1">
+        <h3 id="name-requirements-notation-and-c">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-requirements-notation-and-c" class="section-name selfRef">Requirements Notation and Conventions</a>
+        </h3>
+<p id="section-1.1-1">The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+"SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+document are to be interpreted as described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span>
+when, and only when, they appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terminology">
+<section id="section-1.2">
+        <h3 id="name-terminology">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+        </h3>
+<p id="section-1.2-1">This specification uses the terms defined in the COAZ Framework <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>,
+notably binding, information model, input variable, mapping, literal,
+expression, default mapping, declared mapping, PEP, and PDP, and the terms
+authorization details, authorization details type, and common data fields
+defined by <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>. It adds the following:<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.2-2">
+          <dt id="section-1.2-2.1">Entry:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-2.2">
+            <p id="section-1.2-2.2.1">One object in an <code>authorization_details</code> array.<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-2.3">Cell:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-2.4">
+            <p id="section-1.2-2.4.1">One combination of a <code>locations</code> value, an <code>actions</code> value, and, where
+present, a <code>datatypes</code> value of an entry. <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> defines an
+entry as the product of these values; a cell is one element of that product.
+For a type that declares <code>authzen_cells</code>, the location or the action of a
+cell can instead come from an element of a list in the entry
+(<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-1.2-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-2.5">Type Definer:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-2.6">
+            <p id="section-1.2-2.6.1">The party that defines an authorization details type and its meaning: an
+ecosystem, a resource server operator, or an MCP server.<a href="#section-1.2-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-2.7">Prospective Token:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-2.8">
+            <p id="section-1.2-2.8.1">The set of claims the AS will place in the access token it is about to
+issue, as known before the PDP is asked.<a href="#section-1.2-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="relationship-to-the-coaz-framework">
+<section id="section-2">
+      <h2 id="name-relationship-to-the-coaz-fr">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-relationship-to-the-coaz-fr" class="section-name selfRef">Relationship to the COAZ Framework</a>
+      </h2>
+<p id="section-2-1">This binding fulfils the binding conformance requirements of the COAZ
+Framework <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> as summarized below; each row is specified in the
+referenced section. The PEP is the AS, deciding whether to grant an entry
+under <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+        <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Framework requirement</th>
+            <th class="text-left" rowspan="1" colspan="1">This binding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Information model</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>detail</code>, <code>cell</code>, <code>token</code>, <code>params</code> (<a href="#information-model" class="auto internal xref">Section 3</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Mapping location</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>authzen_mapping</code> in the type's metadata entry, else the default (<a href="#declaring" class="auto internal xref">Section 6</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Literal/expression discriminator</td>
+            <td class="text-left" rowspan="1" colspan="1">Framework default: <code>$</code> prefix, <code>$$</code> escape (<a href="#expressions" class="auto internal xref">Section 4</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Expression language</td>
+            <td class="text-left" rowspan="1" colspan="1">Framework default: CEL <span>[<a href="#CEL" class="cite xref">CEL</a>]</span> (<a href="#expressions" class="auto internal xref">Section 4</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Envelopes</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>evaluation</code> and <code>evaluations</code>; <code>for_each</code> permitted (<a href="#envelopes" class="auto internal xref">Section 5</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Operations in scope</td>
+            <td class="text-left" rowspan="1" colspan="1">One cell of one entry; no pass-through set (<a href="#operations" class="auto internal xref">Section 5.1</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Default mapping behavior</td>
+            <td class="text-left" rowspan="1" colspan="1">The per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> (<a href="#default-mapping" class="auto internal xref">Section 7</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Declared mapping behavior</td>
+            <td class="text-left" rowspan="1" colspan="1">The type definer MAY declare a mapping; it overrides the default for that type (<a href="#declared-mappings" class="auto internal xref">Section 8</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Trust-anchored fields</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>subject.id</code>, by verification (<a href="#declared-mappings" class="auto internal xref">Section 8</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Error transport</td>
+            <td class="text-left" rowspan="1" colspan="1">OAuth error responses (<a href="#errors" class="auto internal xref">Section 10</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Discoverability</td>
+            <td class="text-left" rowspan="1" colspan="1">The types metadata endpoint of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> (<a href="#declaring" class="auto internal xref">Section 6</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+<div id="architecture">
+<section id="section-2.1">
+        <h3 id="name-architecture">
+<a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-architecture" class="section-name selfRef">Architecture</a>
+        </h3>
+<span id="name-policy-driven-issuance-and-"></span><div id="fig-architecture">
+<figure id="figure-1">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-2.1-1.1">
+<pre>
+ Type definer -----&gt; AS types metadata endpoint
+ (ecosystem, RS,     { "&lt;type&gt;": { "schema": {...},
+  MCP server)                      "authzen_mapping": {...} } }
+
+ +--------+
+ |        |                        +----------------+
+ |        |  (1) call              |       RS       |
+ |        |-----------------------&gt;| (or gateway)   |
+ |        |&lt;-----------------------|                |
+ |        |  (2) 401, remediation  +----------------+
+ |        |
+ |        |                        +----------------+      +-------+
+ |        |  (3) token request     |                | (4)  |       |
+ | Client |-----------------------&gt;|       AS       |-----&gt;|       |
+ |        |&lt;-----------------------|                |      |       |
+ |        |  token                 +----------------+      |       |
+ |        |                                                |  PDP  |
+ |        |                        +----------------+      |       |
+ |        |  (5) retry             |       RS       | (6)  |       |
+ |        |-----------------------&gt;| (or gateway)   |-----&gt;|       |
+ |        |&lt;-----------------------|                |      |       |
+ |        |  200                   +----------------+      +-------+
+ +--------+
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-policy-driven-issuance-and-" class="selfRef">Policy-driven issuance and access</a>
+          </figcaption></figure>
+</div>
+<ol start="1" type="1" class="normal type-1" id="section-2.1-2">
+<li id="section-2.1-2.1">
+            <p id="section-2.1-2.1.1">The client calls the RS with a token that does not cover the call.<a href="#section-2.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.2">
+            <p id="section-2.1-2.2.1">The RS answers with the remediation challenge of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>, naming the
+entry the client needs.<a href="#section-2.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.3">
+            <p id="section-2.1-2.3.1">The client requests a token for that entry.<a href="#section-2.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.4">
+            <p id="section-2.1-2.4.1">The AS splits the entry into cells as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does, applies the
+type's mapping to each cell, and asks the PDP. It issues a token for what
+the PDP permits. <strong>This step is what this binding defines.</strong><a href="#section-2.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.5">
+            <p id="section-2.1-2.5.1">The client retries the call with the new token.<a href="#section-2.1-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-2.1-2.6">
+            <p id="section-2.1-2.6.1">The RS asks the PDP before permitting the call, in the vocabulary the
+mapping defines (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#section-2.1-2.6.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-2.1-3">Steps 1 and 2 are absent when a client requests an entry without having been
+refused, as with a standing grant. Step 6 occurs on every call the token
+covers.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<p id="section-2.1-4">Both decisions, whether to issue the token and whether to permit the call,
+are policy decisions made by a PDP through the same Authorization API. The
+type's mapping is what lets the two be asked in the same terms, so that
+policy about a type can be written once.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
+<p id="section-2.1-5">The PDP at step 4 and the PDP at step 6 need not be the same. In a
+cross-domain deployment the AS's PDP holds the policy of the organization
+whose user or agent is asking, and the RS's PDP holds the policy of the
+organization that owns the resource. The mapping gives them a common
+vocabulary without requiring a common policy.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="information-model">
+<section id="section-3">
+      <h2 id="name-information-model">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-information-model" class="section-name selfRef">Information Model</a>
+      </h2>
+<p id="section-3-1">This binding exposes four input variables to expressions:<a href="#section-3-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-3-2">
+        <dt id="section-3-2.1">
+<code>detail</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.2">
+          <p id="section-3-2.2.1">A map holding the entry being evaluated, with every member it carries,
+including <code>type</code>, after any enrichment by the AS (<a href="#enrichment" class="auto internal xref">Section 3.5</a>).<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.3">
+<code>cell</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.4">
+          <p id="section-3-2.4.1">The cell being evaluated (<a href="#cells" class="auto internal xref">Section 3.1</a>): a map with a <code>location</code> key
+(string), an <code>action</code> key (string), a <code>datatype</code> key (string) that is present only when the cell has a datatype,
+and a <code>name</code> key (string) holding the action name <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the
+cell: the action alone, or the action and datatype joined by a colon. For a
+type that declares <code>authzen_cells</code>, <code>cell</code> also has an <code>item</code> key holding
+the list element the cell came from (<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.5">
+<code>token</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.6">
+          <p id="section-3-2.6.1">A map of the claims of the token about to be issued (<a href="#prospective-token" class="auto internal xref">Section 3.4</a>).<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.7">
+<code>params</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.8">
+          <p id="section-3-2.8.1">The entry in the shape COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> exposes for <code>tools/call</code>: a
+map whose <code>name</code> is the tool's name for a type adopted from an MCP tool and
+the entry's <code>type</code> otherwise, and whose <code>arguments</code> is the entry without its
+<code>type</code> member. It exists so that a mapping written for an MCP tool runs
+unchanged when that tool is also used as an authorization details type
+(<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<div id="cells">
+<section id="section-3.1">
+        <h3 id="name-cells">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-cells" class="section-name selfRef">Cells</a>
+        </h3>
+<p id="section-3.1-1">The cells of an entry and their order are those of the
+Authorization Detail Tuple section of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, including its substitutions
+for absent members: an absent <code>locations</code> takes each requested target, an
+absent <code>actions</code> takes the reserved name <code>authorization_detail</code>, and an absent
+<code>datatypes</code> yields cells without a <code>datatype</code> key. Unless the type declares
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>), this binding does not change how many cells
+an entry has; it changes only how each cell becomes evaluations.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="lists">
+<section id="section-3.2">
+        <h3 id="name-lists-of-permissions">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-lists-of-permissions" class="section-name selfRef">Lists of Permissions</a>
+        </h3>
+<p id="section-3.2-1">Some types put what the client wants in a list. The <code>files</code> type of
+<span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> (Figure 4) is one:<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<span id="name-rfc-9396-figure-4"></span><div id="fig-files-entry">
+<figure id="figure-2">
+          <div class="lang-json sourcecode" id="section-3.2-2.1">
+<pre>
+{
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read", "write"] }
+  ]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-rfc-9396-figure-4" class="selfRef">RFC 9396 Figure 4</a>
+          </figcaption></figure>
+</div>
+<p id="section-3.2-3">This entry asks for three things: read <code>/myfiles/A</code>, read <code>/myfiles/A/X</code>,
+and write <code>/myfiles/A/X</code>. <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> only splits an entry along
+<code>locations</code>, <code>actions</code>, and <code>datatypes</code>, so on its own it asks the PDP one
+question about the whole entry, and one refused path refuses all of them.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-4">To let the AS grant some of them and not others, the type definer declares
+the list in the type's metadata (<a href="#declaring" class="auto internal xref">Section 6</a>):<a href="#section-3.2-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.2-5">
+<pre>
+"authzen_cells": {
+  "items": "permissions",
+  "locations": "path",
+  "actions": "access"
+}
+</pre><a href="#section-3.2-5" class="pilcrow">¶</a>
+</div>
+<p id="section-3.2-6">This tells the AS that each element of <code>permissions</code> is its own request,
+that an element's <code>path</code> is its location, and that its <code>access</code> is its
+actions. The AS asks the PDP one question for each path and access value,
+using the type's mapping (the default mapping, if none is declared). If the
+PDP denies write on <code>/myfiles/A/X</code>, the AS removes <code>write</code> from that element
+and grants the rest (<a href="#ex-files" class="auto internal xref">Section 8.4</a>).<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+<p id="section-3.2-7">The members of <code>authzen_cells</code> are:<a href="#section-3.2-7" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-3.2-8">
+          <dt id="section-3.2-8.1">
+<code>items</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-8.2">
+            <p id="section-3.2-8.2.1">REQUIRED. String. The name of the list: a member of the entry whose value
+is an array of objects.<a href="#section-3.2-8.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-8.3">
+<code>locations</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-8.4">
+            <p id="section-3.2-8.4.1">OPTIONAL. String. The name of the member of each element that holds its
+locations.<a href="#section-3.2-8.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-8.5">
+<code>actions</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-8.6">
+            <p id="section-3.2-8.6.1">OPTIONAL. String. The name of the member of each element that holds its
+actions.<a href="#section-3.2-8.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-8.7">
+<code>datatypes</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-8.8">
+            <p id="section-3.2-8.8.1">OPTIONAL. String. The name of the member of each element that holds its
+datatypes.<a href="#section-3.2-8.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-3.2-9"><code>locations</code>, <code>actions</code>, and <code>datatypes</code> are named after the common data
+fields of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, and each says which member of an
+element plays that field's role. Each value is a member name, not a path or
+an expression. The member it names holds either a string, which is one
+value, or a non-empty array of strings.<a href="#section-3.2-9" class="pilcrow">¶</a></p>
+<p id="section-3.2-10">An element asks for every combination of its values, just as an entry does.
+For each element, in order, the AS forms one cell for each combination of a
+location, an action, and a datatype (if there are any datatypes):<a href="#section-3.2-10" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.2-11.1">
+            <p id="section-3.2-11.1.1">If <code>authzen_cells</code> names a member for that field, the values come from
+that member of the element.<a href="#section-3.2-11.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-11.2">
+            <p id="section-3.2-11.2.1">If it does not, the values come from the entry, as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms
+them.<a href="#section-3.2-11.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.2-12">For the <code>files</code> entry above, that gives three cells: (<code>/myfiles/A</code>,
+<code>read</code>), (<code>/myfiles/A/X</code>, <code>read</code>), and (<code>/myfiles/A/X</code>, <code>write</code>).<a href="#section-3.2-12" class="pilcrow">¶</a></p>
+<p id="section-3.2-13"><code>cell.item</code> holds the element, so a declared mapping can read members of it
+that <code>authzen_cells</code> does not name. The default mapping needs nothing more
+than <code>cell.location</code> and <code>cell.name</code>, so a type like <code>files</code> needs no
+declared mapping.<a href="#section-3.2-13" class="pilcrow">¶</a></p>
+<p id="section-3.2-14">The following are mapping errors (<a href="#errors" class="auto internal xref">Section 10</a>):<a href="#section-3.2-14" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.2-15.1">
+            <p id="section-3.2-15.1.1"><code>items</code> is missing from the entry, is not an array of objects, or is
+empty.<a href="#section-3.2-15.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-15.2">
+            <p id="section-3.2-15.2.1">An element is missing a member that <code>authzen_cells</code> names, or that member
+is not a string or a non-empty array of strings.<a href="#section-3.2-15.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.2-16">The AS MUST limit the number of cells it forms for one entry, and MUST reject
+an entry over that limit with <code>invalid_authorization_details</code> before asking
+the PDP, for the reasons <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> gives under Request Amplification.<a href="#section-3.2-16" class="pilcrow">¶</a></p>
+<p id="section-3.2-17">Declaring <code>authzen_cells</code> says two things about the type: that an element
+asks for every combination of its values, and that removing values or
+elements makes the grant smaller. Both are true for files. The second is not
+true for a bulk payment, where removing a line changes the payment, or for a
+list of required approvers, where removing one makes the grant bigger. Types
+like those do not declare it, and are granted all or nothing.<a href="#section-3.2-17" class="pilcrow">¶</a></p>
+<p id="section-3.2-18"><code>authzen_cells</code> reaches one level down: the list is a member of the entry,
+and the members it names are members of each element. A list inside an
+element is not split further; it is part of the element, and is decided
+with it. A type that needs to narrow at a deeper level has other options:<a href="#section-3.2-18" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.2-19.1">
+            <p id="section-3.2-19.1.1">The client sends several entries, each small enough to be decided whole.<a href="#section-3.2-19.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.2">
+            <p id="section-3.2-19.2.1">The type is decided whole, using <code>for_each</code> where it needs one decision
+per element (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#section-3.2-19.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.3">
+            <p id="section-3.2-19.3.1">The PDP returns the narrowed entry itself, in the <code>authorization_details</code>
+key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> (<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.2-19.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.4">
+            <p id="section-3.2-19.4.1">The type definer reshapes the type, so that what should be narrowed sits
+one level down.<a href="#section-3.2-19.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="narrowing">
+<section id="section-3.3">
+        <h3 id="name-narrowing-a-list">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-narrowing-a-list" class="section-name selfRef">Narrowing a List</a>
+        </h3>
+<p id="section-3.3-1">When the PDP denies some cells of an entry whose type declares
+<code>authzen_cells</code>, the AS removes what was denied. This replaces "A Denied
+Cell Narrows an Entry" of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> for such an entry. For each element:<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-3.3-2">
+<li id="section-3.3-2.1">
+            <p id="section-3.3-2.1.1">Group the element's cells by the values they take from the element. Cells
+that differ only in values taken from the entry are in the same group. A
+group survives only if every cell in it was permitted.<a href="#section-3.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.2">
+            <p id="section-3.3-2.2.1">If no group survives, remove the element.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.3">
+            <p id="section-3.3-2.3.1">If the surviving groups are every combination of the values they use,
+keep the element, with each named member reduced to those values.<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-3.3-2.4">
+            <p id="section-3.3-2.4.1">Otherwise, replace the element with several copies of it, each reduced as
+in step 3, that together hold exactly the surviving groups.<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-3.3-3">A member that held a string still holds a string, and a member that held an
+array still holds an array. Nothing else in the entry or its elements
+changes. The AS never widens an element to cover a group that did not
+survive, so it can never grant something the PDP did not permit.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">For <code>files</code>, each element names one path, so step 3 always applies: denying
+write on <code>/myfiles/A/X</code> leaves that element with <code>"access": ["read"]</code>. Step
+4 is needed only when an element names two members that each hold several
+values. Suppose a type's element is:<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.3-5">
+<pre>
+{ "paths": ["/a", "/b"], "access": ["read", "write"] }
+</pre><a href="#section-3.3-5" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3-6">with <code>"locations": "paths"</code> and <code>"actions": "access"</code>, and the PDP denies
+write on <code>/b</code>. Three groups survive: (<code>/a</code>, <code>read</code>), (<code>/a</code>, <code>write</code>), and
+(<code>/b</code>, <code>read</code>). No single element holds exactly those, so the AS replaces it
+with two, for example:<a href="#section-3.3-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.3-7">
+<pre>
+[
+  { "paths": ["/a"], "access": ["read", "write"] },
+  { "paths": ["/b"], "access": ["read"] }
+]
+</pre><a href="#section-3.3-7" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3-8">An entry with no elements left is dropped, like an entry whose cells were all
+denied, and <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> says what happens if no entry is left in the
+request.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
+<p id="section-3.3-9">A PDP may instead return the entry it permits, in the <code>authorization_details</code>
+key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. For an entry of such a type, the structural check of
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> also requires that no element grow:<a href="#section-3.3-9" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.3-10.1">
+            <p id="section-3.3-10.1.1">Every member of the entry other than the list is unchanged.<a href="#section-3.3-10.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.3-10.2">
+            <p id="section-3.3-10.2.1">Each returned element matches one requested element in every member that
+<code>authzen_cells</code> does not name.<a href="#section-3.3-10.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.3-10.3">
+            <p id="section-3.3-10.3.1">In each member that <code>authzen_cells</code> names, it holds at least one of that
+requested element's values and no others, with the same JSON type.<a href="#section-3.3-10.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.3-11">The returned list may hold more elements than the request did, and in any
+order.<a href="#section-3.3-11" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="prospective-token">
+<section id="section-3.4">
+        <h3 id="name-the-prospective-token">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-the-prospective-token" class="section-name selfRef">The Prospective Token</a>
+        </h3>
+<p id="section-3.4-1">At issuance there is no token yet. The AS binds <code>token</code> to the
+claims it will place in the token it is about to issue: at least the
+subject-identity claim (<a href="#declared-mappings" class="auto internal xref">Section 8</a>), <code>client_id</code>, and <code>aud</code>, and
+any other claim it will mint that does not depend on the PDP's response.
+Claims that the PDP's response would add, such as those of the <code>claims</code> key
+of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">A mapping MUST use optional selection (<code>.?</code>) for any claim other than the
+subject-identity claim, so that an AS that does not mint the claim produces
+an absent value rather than a mapping error.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="enrichment">
+<section id="section-3.5">
+        <h3 id="name-enrichment">
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-enrichment" class="section-name selfRef">Enrichment</a>
+        </h3>
+<p id="section-3.5-1"><span><a href="https://rfc-editor.org/rfc/rfc9396#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> allows an AS to enrich an entry with values the user
+selects during the interaction, such as a specific record. <code>detail</code> MUST be
+the entry after enrichment. A mapping that selects a member
+the client did not send, such as <code>identifier</code>, would otherwise fail on every
+request from a client that relies on enrichment.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="expressions">
+<section id="section-4">
+      <h2 id="name-expressions-and-literals">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-expressions-and-literals" class="section-name selfRef">Expressions and Literals</a>
+      </h2>
+<p id="section-4-1">This binding uses the framework's defaults unchanged: expressions are written
+in CEL <span>[<a href="#CEL" class="cite xref">CEL</a>]</span>, a string value beginning with <code>$</code> is an expression, and <code>$$</code>
+escapes a literal <code>$</code>. An expression yields <strong>absent</strong> by CEL optional
+selection or by <code>optional.none()</code>, and the containing member is omitted.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">Every mapping in this binding, including the default, contains expressions, so
+a conforming AS MUST include a CEL evaluator. The AS SHOULD compile
+a type's mapping when it adopts the type (<a href="#declaring" class="auto internal xref">Section 6</a>) rather than per
+request.<a href="#section-4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="envelopes">
+<section id="section-5">
+      <h2 id="name-mapping-envelopes">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-mapping-envelopes" class="section-name selfRef">Mapping Envelopes</a>
+      </h2>
+<p id="section-5-1">This binding permits both envelope keys defined by the framework:<a href="#section-5-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5-2.1">
+          <p id="section-5-2.1.1"><code>evaluation</code>, for a cell that needs one decision. The default mapping uses
+it, and it is RECOMMENDED for declared mappings that need one decision.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-2.2">
+          <p id="section-5-2.2.1"><code>evaluations</code>, for a cell that needs several, such as a transfer that must be
+authorized both as a debit of the source account and as a payment to the
+payee. The <code>evaluations</code> array MUST be a literal array; an expression in its
+place is a mapping error, as Section 2.6 of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> requires.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-5-3">Any other envelope key is a mapping error.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">An entry of an <code>evaluations</code> array may carry <code>for_each</code>, as Section 2.7.1 of
+<span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> defines it. It repeats that evaluation once for each element of a
+list in the entry (<a href="#ex-patients" class="auto internal xref">Section 8.3</a>). The AS MUST be configured with a
+maximum number of evaluations per cell. These evaluations also count toward
+any limit it applies to the batch under <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">A cell is permitted only if all of its evaluations are permits, so with
+<code>for_each</code> one denied element refuses the whole cell. If a denied element
+should instead remove just that element from the grant, the type declares
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) rather than using <code>for_each</code>.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<div id="operations">
+<section id="section-5.1">
+        <h3 id="name-operations-in-scope">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-operations-in-scope" class="section-name selfRef">Operations in Scope</a>
+        </h3>
+<p id="section-5.1-1">The COAZ operation for this binding is <strong>one cell of one entry</strong>. A mapping is
+applied once per cell, and the cell is permitted only if every evaluation the
+mapping produces for it is a permit, which is the fail-closed rule of the
+framework applied to the cell.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">The number of cells is set by the entry, by <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, and by
+<code>authzen_cells</code> where declared, not by the mapping. That is how this binding
+keeps the number of decisions fixed by the envelope, as the framework
+requires, while an entry still yields as many questions as its product
+contains. How the cells of an
+entry combine into what is granted, and what the AS does when some are
+denied, is defined by <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> ("A Denied Cell Narrows an Entry") and is
+outside this binding.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">There is no pass-through set. Every cell of every entry is authorized. An
+entry whose type the AS does not support is rejected under <span><a href="https://rfc-editor.org/rfc/rfc9396#section-5" class="relref">Section 5</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>
+before any mapping is selected.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="declaring">
+<section id="section-6">
+      <h2 id="name-declaring-a-mapping">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-declaring-a-mapping" class="section-name selfRef">Declaring a Mapping</a>
+      </h2>
+<p id="section-6-1">A type's mapping is published in the response of the
+<code>authorization_details_types_metadata_endpoint</code> of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>, as a member of
+the object describing that type:<a href="#section-6-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-6-2">
+        <dt id="section-6-2.1">
+<code>authzen_mapping</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-6-2.2">
+          <p id="section-6-2.2.1">OPTIONAL. A COAZ mapping, as defined by <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> and constrained by this
+binding, for entries of this type.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-2.3">
+<code>authzen_cells</code>:</dt>
+        <dd style="margin-left: 1.5em" id="section-6-2.4">
+          <p id="section-6-2.4.1">OPTIONAL. Names a list in entries of this type whose elements are decided
+one by one (<a href="#lists" class="auto internal xref">Section 3.2</a>). It can be declared with or without
+<code>authzen_mapping</code>.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-6-3">The AS selects the mapping for a type as follows:<a href="#section-6-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6-4">
+<li id="section-6-4.1">
+          <p id="section-6-4.1.1">If the type's metadata object has an <code>authzen_mapping</code> member, use it.<a href="#section-6-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-6-4.2">
+          <p id="section-6-4.2.1">Otherwise, use the default mapping (<a href="#default-mapping" class="auto internal xref">Section 7</a>).<a href="#section-6-4.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-6-5">The mapping is not read from the type's <code>schema</code>. A JSON Schema describes the
+entry's members and is not a namespace this binding controls, which is also
+why COAZ-MCP carries a tool's mapping in the tool's <code>_meta</code> rather than in its
+input schema.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-6">The mapping is authored by the type definer, which is the authority for it
+as it is for the type's schema. The type definer may be an ecosystem, an RS,
+or an MCP server. An AS operator <strong>adopts</strong> the mapping in the same act by
+which it adopts the type's schema today, and takes it on as configuration; the
+AS does not fetch a mapping from a type definer at request time. The AS's
+types metadata endpoint is where others can read the mapping, not the source
+of its authority. Where one type is used by several RSs, possibly under
+different operators, the type and its mapping are their shared vocabulary.<a href="#section-6-6" class="pilcrow">¶</a></p>
+<p id="section-6-7">The types metadata endpoint is not access-controlled. Publishing a mapping
+there discloses which members of a type the policy considers, which is the
+shape of the authorization question and not the policy that answers it. An AS
+that considers even that shape sensitive can omit <code>authzen_mapping</code> from the
+metadata it publishes; it needs only its own configured copy.<a href="#section-6-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="default-mapping">
+<section id="section-7">
+      <h2 id="name-default-mapping">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-default-mapping" class="section-name selfRef">Default Mapping</a>
+      </h2>
+<p id="section-7-1">Where a type declares no mapping, the AS applies the following default to
+each cell. It is the per-cell mapping of the Authorization Detail Tuple
+section of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, expressed as a COAZ mapping:<a href="#section-7-1" class="pilcrow">¶</a></p>
+<span id="name-the-default-mapping"></span><div id="fig-default">
+<figure id="figure-3">
+        <div class="lang-json sourcecode" id="section-7-2.1">
+<pre>
+{
+  "evaluation": {
+    "action": { "name": "$cell.name" },
+    "resource": { "type": "$detail.type", "id": "$cell.location" }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-the-default-mapping" class="selfRef">The default mapping</a>
+        </figcaption></figure>
+</div>
+<p id="section-7-3">For example, the <code>customer_information</code> entry of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>
+(Figure 5) asks for read and write access to contacts and photos:<a href="#section-7-3" class="pilcrow">¶</a></p>
+<span id="name-rfc-9396-figure-5"></span><div id="fig-default-entry">
+<figure id="figure-4">
+        <div class="lang-json sourcecode" id="section-7-4.1">
+<pre>
+{
+  "type": "customer_information",
+  "locations": ["https://example.com/customers"],
+  "actions": ["read", "write"],
+  "datatypes": ["contacts", "photos"]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-rfc-9396-figure-5" class="selfRef">RFC 9396 Figure 5</a>
+        </figcaption></figure>
+</div>
+<p id="section-7-5">The entry has one location, two actions, and two datatypes, so the AS forms
+four cells and asks the PDP four questions. Each has <code>resource.type</code>
+        <code>customer_information</code> and <code>resource.id</code> <code>https://example.com/customers</code>:<a href="#section-7-5" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+        <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">cell.action</th>
+            <th class="text-left" rowspan="1" colspan="1">cell.datatype</th>
+            <th class="text-left" rowspan="1" colspan="1">action.name</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>read</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>contacts</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>read:contacts</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>read</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>photos</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>read:photos</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>write</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>contacts</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>write:contacts</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>write</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>photos</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>write:photos</code>
+</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-7-7">The first of them is:<a href="#section-7-7" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-7-8">
+<pre>
+{
+  "action": { "name": "read:contacts" },
+  "resource": {
+    "type": "customer_information",
+    "id": "https://example.com/customers"
+  }
+}
+</pre><a href="#section-7-8" class="pilcrow">¶</a>
+</div>
+<p id="section-7-9">If the PDP denies <code>write:photos</code>, the AS grants the other three. One entry
+cannot say "these three but not the fourth", so <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> has the AS split
+them into several entries, in the shape of RFC 9396 Figure 6.<a href="#section-7-9" class="pilcrow">¶</a></p>
+<p id="section-7-10">The subject and the top-level context are supplied by the AS, as
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines (<a href="#declared-mappings" class="auto internal xref">Section 8</a>). Where <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> declines to
+compound a datatype into an action name (a <code>datatypes</code> value containing a
+colon), <code>cell.name</code> is the action alone.<a href="#section-7-10" class="pilcrow">¶</a></p>
+<p id="section-7-11">The default asks about the location, not about a specific resource, even
+when the entry has an <code>identifier</code>. Using <code>identifier</code> as <code>resource.id</code> would
+give a collection and its members the same <code>resource.type</code>, would drop the
+location from the question, and would make the default differ from the
+per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. A type whose decisions depend on a
+specific resource declares a mapping instead, which can give the resource
+its own type (<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="declared-mappings">
+<section id="section-8">
+      <h2 id="name-declared-mappings">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-declared-mappings" class="section-name selfRef">Declared Mappings</a>
+      </h2>
+<p id="section-8-1">A type definer MAY declare a mapping for a type. A declared mapping overrides
+the default for every cell of every entry of that type, and for no other type.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2"><code>subject.id</code> comes from the <strong>subject-identity claim</strong> of the token, as
+COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> defines it: <code>sub</code>, unless the deployment designates an
+on-behalf-of claim in its place, for a token whose <code>sub</code> is the agent rather
+than the user it acts for. This document writes <code>$token.sub</code> for it; where a
+claim <code>C</code> is designated, read <code>$token.C</code>.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3"><code>subject.id</code> is trust-anchored, enforced by verification. A declared mapping
+MAY set <code>subject.id</code>; if it does, it MUST set it to the subject-identity
+claim, and the AS MUST verify that the resolved value equals the subject
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> places in the request. A mismatch is a mapping error. If a
+declared mapping omits <code>subject</code> or <code>subject.id</code>, the AS supplies them as it
+would for the default mapping.<a href="#section-8-3" class="pilcrow">¶</a></p>
+<p id="section-8-4">COAZ-MCP lets a declared mapping take <code>subject.id</code> from elsewhere in some
+deployments. This binding does not: the AS decides whom it is issuing a token
+to, and a type definer cannot name someone else.<a href="#section-8-4" class="pilcrow">¶</a></p>
+<p id="section-8-5">A declared mapping using the <code>evaluations</code> envelope MUST NOT set <code>subject</code> in
+any entry of its <code>evaluations</code> array; the AS MUST treat one that does as a
+mapping error.<a href="#section-8-5" class="pilcrow">¶</a></p>
+<p id="section-8-6">Every attribute a declared mapping supplies other than the verified
+<code>subject.id</code>, including <code>subject.type</code> and every <code>properties</code> member, is
+untrusted input under Section 2.9 of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>. A policy that grants on the
+basis of an elevated role or privilege MUST rely on the verified <code>subject.id</code>,
+not on a declared <code>subject.type</code>.<a href="#section-8-6" class="pilcrow">¶</a></p>
+<div id="ex-payment">
+<section id="section-8.1">
+        <h3 id="name-payment-initiation">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-payment-initiation" class="section-name selfRef">Payment Initiation</a>
+        </h3>
+<p id="section-8.1-1">The <code>payment_initiation</code> entry of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2" class="relref">Section 2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> (Figure 2):<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<span id="name-rfc-9396-figure-2"></span><div id="fig-payment-entry">
+<figure id="figure-5">
+          <div class="lang-json sourcecode" id="section-8.1-2.1">
+<pre>
+{
+  "type": "payment_initiation",
+  "actions": ["initiate", "status", "cancel"],
+  "locations": ["https://example.com/payments"],
+  "instructedAmount": { "currency": "EUR", "amount": "123.50" },
+  "creditorName": "Merchant A",
+  "creditorAccount": { "iban": "DE02100100109307118603" },
+  "remittanceInformationUnstructured": "Ref Number Merchant"
+}
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-rfc-9396-figure-2" class="selfRef">RFC 9396 Figure 2</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.1-3">What the policy cares about is the creditor and the amount. Both are
+type-specific members, and the default mapping does not look at them. The
+declared mapping puts the creditor in the resource and the amount, a
+parameter of the act, in <code>action.properties</code>:<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+<span id="name-a-declared-mapping-for-paym"></span><div id="fig-payment">
+<figure id="figure-6">
+          <div class="lang-json sourcecode" id="section-8.1-4.1">
+<pre>
+{
+  "evaluation": {
+    "action": {
+      "name": "$cell.action",
+      "properties": {
+        "amount": "$detail.instructedAmount.amount",
+        "currency": "$detail.instructedAmount.currency"
+      }
+    },
+    "resource": {
+      "type": "creditor_account",
+      "id": "$detail.creditorAccount.iban"
+    },
+    "context": { "agent": "$token.?client_id" }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-a-declared-mapping-for-paym" class="selfRef">A declared mapping for payment_initiation</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.1-5">A mapping can branch per action where actions concern different entities; a
+<code>cancel</code> cell, for instance, might be asked about the payment rather than the
+creditor. The CEL conditional operator serves for that, as COAZ-MCP's examples
+show.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+<p id="section-8.1-6">For the <code>initiate</code> cell of this entry, the AS produces:<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-8.1-7">
+<pre>
+{
+  "action": {
+    "name": "initiate",
+    "properties": { "amount": "123.50", "currency": "EUR" }
+  },
+  "resource": {
+    "type": "creditor_account",
+    "id": "DE02100100109307118603"
+  },
+  "context": { "agent": "fintech-app" }
+}
+</pre><a href="#section-8.1-7" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="ex-two">
+<section id="section-8.2">
+        <h3 id="name-two-decisions-per-cell">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-two-decisions-per-cell" class="section-name selfRef">Two Decisions per Cell</a>
+        </h3>
+<p id="section-8.2-1">An instant transfer type, illustrative and not from <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>. Its entries
+carry no common data fields at all:<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<span id="name-an-instant-transfer-entry"></span><div id="fig-two-entry">
+<figure id="figure-7">
+          <div class="lang-json sourcecode" id="section-8.2-2.1">
+<pre>
+{
+  "type": "https://scheme.example.org/instant_transfer",
+  "debtor_account": { "account_id": "acc-7731" },
+  "creditor_account": { "pix_key": "merchant@example.com" },
+  "instructed_amount": { "amount": "250.00", "currency": "BRL" }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-an-instant-transfer-entry" class="selfRef">An instant transfer entry</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.2-3">With no <code>actions</code>, the entry is one cell with the action
+<code>authorization_detail</code> (<a href="#cells" class="auto internal xref">Section 3.1</a>). The transfer has to be allowed twice:
+as a debit of the source account, and as a payment to the payee. The mapping
+ignores the cell's action and asks both questions:<a href="#section-8.2-3" class="pilcrow">¶</a></p>
+<span id="name-a-declared-mapping-with-two"></span><div id="fig-two">
+<figure id="figure-8">
+          <div class="lang-json sourcecode" id="section-8.2-4.1">
+<pre>
+{
+  "evaluations": {
+    "context": { "agent": "$token.?client_id" },
+    "evaluations": [
+      {
+        "action": {
+          "name": "debit",
+          "properties": {
+            "amount": "$detail.instructed_amount.amount",
+            "currency": "$detail.instructed_amount.currency"
+          }
+        },
+        "resource": {
+          "type": "account",
+          "id": "$detail.debtor_account.account_id"
+        }
+      },
+      {
+        "action": {
+          "name": "pay",
+          "properties": {
+            "amount": "$detail.instructed_amount.amount",
+            "currency": "$detail.instructed_amount.currency"
+          }
+        },
+        "resource": {
+          "type": "pix_key",
+          "id": "$detail.creditor_account.pix_key"
+        }
+      }
+    ]
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
+<a href="#name-a-declared-mapping-with-two" class="selfRef">A declared mapping with two decisions per cell</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.2-5">The AS grants the entry only if the PDP permits both.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ex-patients">
+<section id="section-8.3">
+        <h3 id="name-one-decision-per-element-de">
+<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-one-decision-per-element-de" class="section-name selfRef">One Decision per Element, Decided Whole</a>
+        </h3>
+<p id="section-8.3-1">The HelseID trust framework type in Appendix A of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> lists the care
+units a practitioner needs access to, in a <code>patients</code> array. <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span>
+gives the type's schema but no example entry, so the following is
+illustrative, and leaves out the type's other required members
+(<code>practitioner</code> and <code>care_relationship</code>):<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+<span id="name-an-entry-with-two-care-unit"></span><div id="fig-patients-entry">
+<figure id="figure-9">
+          <div class="lang-json sourcecode" id="section-8.3-2.1">
+<pre>
+{
+  "type": "nhn:tillitsrammeverk:parameters",
+  "patients": [
+    {
+      "point_of_care": { "id": "4001", "system": "urn:example" },
+      "department": { "id": "D-12", "system": "urn:example" }
+    },
+    {
+      "point_of_care": { "id": "4001", "system": "urn:example" },
+      "department": { "id": "D-31", "system": "urn:example" }
+    }
+  ]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
+<a href="#name-an-entry-with-two-care-unit" class="selfRef">An entry with two care units</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.3-3">The mapping asks one question per care unit. The action name and resource
+type are illustrative:<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+<span id="name-a-declared-mapping-using-fo"></span><div id="fig-patients">
+<figure id="figure-10">
+          <div class="lang-json sourcecode" id="section-8.3-4.1">
+<pre>
+{
+ "evaluations": {
+  "context": { "agent": "$token.?client_id" },
+  "evaluations": [
+   {
+    "for_each": "$detail.patients",
+    "action": { "name": "access" },
+    "resource": {
+     "type": "department",
+     "id": "$item.department.id",
+     "properties": {
+      "point_of_care": "$item.point_of_care.id"
+     }
+    }
+   }
+  ]
+ }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-10" class="selfRef">Figure 10</a>:
+<a href="#name-a-declared-mapping-using-fo" class="selfRef">A declared mapping using for_each</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.3-5">For the entry above, the AS sends two evaluations, one with <code>resource.id</code>
+          <code>D-12</code> and one with <code>D-31</code>. Because of <code>for_each</code>, the entry is granted only
+if both are permitted.<a href="#section-8.3-5" class="pilcrow">¶</a></p>
+<p id="section-8.3-6">If access to just one of the units would still be useful to the client, the
+type definer declares <code>"authzen_cells": {"items": "patients"}</code> instead, and
+writes the same mapping without <code>for_each</code>, using <code>cell.item</code> where it used
+<code>item</code>. A denied unit is then removed from the entry, and the other is
+granted.<a href="#section-8.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ex-files">
+<section id="section-8.4">
+        <h3 id="name-files">
+<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-files" class="section-name selfRef">Files</a>
+        </h3>
+<p id="section-8.4-1">The <code>files</code> entry of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> (Figure 4):<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-8.4-2">
+<pre>
+{
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read", "write"] }
+  ]
+}
+</pre><a href="#section-8.4-2" class="pilcrow">¶</a>
+</div>
+<p id="section-8.4-3">The type declares <code>authzen_cells</code> and no mapping:<a href="#section-8.4-3" class="pilcrow">¶</a></p>
+<span id="name-the-authzen_cells-member-fo"></span><div id="fig-files-axis">
+<figure id="figure-11">
+          <div class="lang-json sourcecode" id="section-8.4-4.1">
+<pre>
+"authzen_cells": {
+  "items": "permissions",
+  "locations": "path",
+  "actions": "access"
+}
+</pre>
+</div>
+<figcaption><a href="#figure-11" class="selfRef">Figure 11</a>:
+<a href="#name-the-authzen_cells-member-fo" class="selfRef">The authzen_cells member for the files type</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.4-5">The AS forms three cells, and the default mapping turns each into one
+evaluation:<a href="#section-8.4-5" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">cell.location</th>
+              <th class="text-left" rowspan="1" colspan="1">cell.action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>read</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A/X</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>read</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>/myfiles/A/X</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>write</code>
+</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-8.4-7">If the PDP denies <code>write</code> on <code>/myfiles/A/X</code>, the AS removes <code>write</code> from that
+element (<a href="#narrowing" class="auto internal xref">Section 3.3</a>) and grants:<a href="#section-8.4-7" class="pilcrow">¶</a></p>
+<span id="name-the-files-entry-after-one-d"></span><div id="fig-files-granted">
+<figure id="figure-12">
+          <div class="lang-json sourcecode" id="section-8.4-8.1">
+<pre>
+{
+  "type": "https://scheme.example.org/files",
+  "locations": ["https://example.com/files"],
+  "permissions": [
+    { "path": "/myfiles/A", "access": ["read"] },
+    { "path": "/myfiles/A/X", "access": ["read"] }
+  ]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-12" class="selfRef">Figure 12</a>:
+<a href="#name-the-files-entry-after-one-d" class="selfRef">The files entry after one denied cell</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="granularity">
+<section id="section-8.5">
+        <h3 id="name-class-and-instance">
+<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-class-and-instance" class="section-name selfRef">Class and Instance</a>
+        </h3>
+<p id="section-8.5-1">The <code>customer_information</code> type of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, with
+<code>identifier</code> allowed. A client asking for a standing grant sends an entry
+like Figure 5 of RFC 9396, with no <code>identifier</code>:<a href="#section-8.5-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-8.5-2">
+<pre>
+{
+  "type": "customer_information",
+  "locations": ["https://example.com/customers"],
+  "actions": ["read"],
+  "datatypes": ["contacts"]
+}
+</pre><a href="#section-8.5-2" class="pilcrow">¶</a>
+</div>
+<p id="section-8.5-3">A client that wants access to one customer sends the same entry with
+<code>"identifier": "c-77"</code> added, or the AS adds it when the user picks the
+customer during the interaction (<a href="#enrichment" class="auto internal xref">Section 3.5</a>). The mapping asks about the
+collection in the first case and about the customer in the second:<a href="#section-8.5-3" class="pilcrow">¶</a></p>
+<span id="name-one-mapping-two-levels-of-d"></span><div id="fig-class-instance">
+<figure id="figure-13">
+          <div class="lang-json sourcecode" id="section-8.5-4.1">
+<pre>
+{
+ "evaluation": {
+  "action": { "name": "$cell.name" },
+  "resource": {
+   "type":
+    "$has(detail.identifier) ? 'customer' : 'customer_information'",
+   "id":
+    "$has(detail.identifier) ? detail.identifier : cell.location"
+  }
+ }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-13" class="selfRef">Figure 13</a>:
+<a href="#name-one-mapping-two-levels-of-d" class="selfRef">One mapping, two levels of detail</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.5-5">For the standing grant, the PDP is asked <code>read:contacts</code> on
+<code>customer_information:https://example.com/customers</code>, which a policy may
+answer by role. For the one customer, it is asked <code>read:contacts</code> on
+<code>customer:c-77</code>, which a policy may answer by the subject's relationship to
+that customer. A PDP that does not hold the relation between a customer and
+the collection can be given it by the mapping, as a resource property set
+only when <code>identifier</code> is present.<a href="#section-8.5-5" class="pilcrow">¶</a></p>
+<p id="section-8.5-6">A token granted on the class does not cover every customer in it. The RS
+still decides each call itself (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#section-8.5-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="mcp-tools">
+<section id="section-8.6">
+        <h3 id="name-mcp-tools-as-authorization-">
+<a href="#section-8.6" class="section-number selfRef">8.6. </a><a href="#name-mcp-tools-as-authorization-" class="section-name selfRef">MCP Tools as Authorization Details Types</a>
+        </h3>
+<p id="section-8.6-1">An MCP tool can be used as an authorization details type: its <code>type</code> is a URI
+naming the tool, its members are the tool's arguments, and its schema is the
+tool's <code>inputSchema</code>. An AS that adopts a tool as a type takes the tool's
+declared mapping, under the <code>net.openid.authzen/coaz-mcp</code> key of the tool's
+<code>_meta</code> <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span>, as the type's <code>authzen_mapping</code>, in the same act by
+which it takes the tool's <code>inputSchema</code> as the type's <code>schema</code>.<a href="#section-8.6-1" class="pilcrow">¶</a></p>
+<p id="section-8.6-2">The <code>params</code> variable lets that mapping run unchanged at the AS:
+<code>params.name</code> is the tool's name and <code>params.arguments</code> is the entry without
+its <code>type</code>, as they would be in a <code>tools/call</code> at an MCP gateway. The one
+difference is the subject. A COAZ-MCP mapping MAY take <code>subject.id</code> from
+outside the token for some deployments; this binding does not allow that
+(<a href="#declared-mappings" class="auto internal xref">Section 8</a>), so such a mapping is a mapping error at the AS.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
+<p id="section-8.6-3">An entry built from the arguments of a specific call, such as one an MCP
+gateway puts in a remediation challenge, gives the AS a decision on those
+concrete arguments at issuance, which it otherwise does not have.<a href="#section-8.6-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="pep-behavior">
+<section id="section-9">
+      <h2 id="name-as-behavior">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-as-behavior" class="section-name selfRef">AS Behavior</a>
+      </h2>
+<p id="section-9-1">When an AS processes a token request carrying <code>authorization_details</code> under
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, it MUST, for each entry:<a href="#section-9-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-9-2">
+<li id="section-9-2.1">
+          <p id="section-9-2.1.1">Apply any enrichment (<a href="#enrichment" class="auto internal xref">Section 3.5</a>).<a href="#section-9-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-9-2.2">
+          <p id="section-9-2.2.1">Select the type's mapping (<a href="#declaring" class="auto internal xref">Section 6</a>).<a href="#section-9-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-9-2.3">
+          <p id="section-9-2.3.1">Form the entry's cells (<a href="#cells" class="auto internal xref">Section 3.1</a>), or, for a type that declares
+<code>authzen_cells</code>, as <a href="#lists" class="auto internal xref">Section 3.2</a> defines.<a href="#section-9-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-9-2.4">
+          <p id="section-9-2.4.1">For each cell, populate the input variables (<a href="#information-model" class="auto internal xref">Section 3</a>),
+resolve the mapping, verify the trust-anchored <code>subject.id</code>
+(<a href="#declared-mappings" class="auto internal xref">Section 8</a>), and add the resulting evaluations to the batch in
+place of the evaluation <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> would form for that cell.<a href="#section-9-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-9-3">The AS then sends the batch, including the gate tuples <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines,
+and composes the result as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines, treating a cell as permitted
+only if every evaluation the mapping produced for it is a permit. An entry of a
+type that declares <code>authzen_cells</code> is narrowed as <a href="#narrowing" class="auto internal xref">Section 3.3</a> defines. The
+response shaping and no-broadening rules of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are unchanged, and
+its structural check is unchanged except as <a href="#narrowing" class="auto internal xref">Section 3.3</a> adds to it.<a href="#section-9-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="errors">
+<section id="section-10">
+      <h2 id="name-error-handling">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-error-handling" class="section-name selfRef">Error Handling</a>
+      </h2>
+<p id="section-10-1">The framework's three categories are reported as follows.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-4">
+        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Category</th>
+            <th class="text-left" rowspan="1" colspan="1">Reported as</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Mapping error</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>invalid_authorization_details</code> <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Authorization denial</td>
+            <td class="text-left" rowspan="1" colspan="1">As <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines for denied cells and gates</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">PDP communication error</td>
+            <td class="text-left" rowspan="1" colspan="1">As <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines: HTTP 503 with <code>Retry-After</code>
+</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-10-3">A mapping error is reported as <code>invalid_authorization_details</code> because the
+entry, as received and enriched, cannot be evaluated; the client can do
+nothing with it but change the entry. An AS MUST NOT relay the text of a
+mapping error to the client, for the same reason <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forbids
+relaying PDP reasons.<a href="#section-10-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="call-time">
+<section id="section-11">
+      <h2 id="name-authorization-at-the-resour">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-authorization-at-the-resour" class="section-name selfRef">Authorization at the Resource Server</a>
+      </h2>
+<p id="section-11-1">This section is non-normative.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">This binding governs issuance. It does not change how an RS authorizes a
+call. A token issued under it is evidence of what was granted, not that a
+given call is permitted now: policy and relationships can change during the
+token's life, and a grant on a class of resources does not cover every
+member of it. The RS decides each call as it otherwise would.<a href="#section-11-2" class="pilcrow">¶</a></p>
+<p id="section-11-3">The mapping is still useful to the RS as a vocabulary. It states the
+questions a decision about the type turns on, so an RS that asks its PDP in
+the same terms lets one policy answer both decisions. An RS that defined the
+type can write those calls in its own code.<a href="#section-11-3" class="pilcrow">¶</a></p>
+<p id="section-11-4">A PEP that did not define the type, such as a gateway in front of the RS,
+can apply the mapping itself once it has an entry for the call. Where the
+call carries the entry's members directly, as the arguments of an MCP
+<code>tools/call</code> do (<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>), that is straightforward; COAZ-MCP
+<span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> covers that case. How any other HTTP request corresponds to an
+entry is outside this document.<a href="#section-11-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="guidance">
+<section id="section-12">
+      <h2 id="name-guidance-for-mapping-author">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-guidance-for-mapping-author" class="section-name selfRef">Guidance for Mapping Authors</a>
+      </h2>
+<p id="section-12-1">This section is non-normative.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-5">
+        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">The member is</th>
+            <th class="text-left" rowspan="1" colspan="1">Put it in</th>
+            <th class="text-left" rowspan="1" colspan="1">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">An entity the decision is about</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>resource</code> (<code>type</code> and <code>id</code>)</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>creditor_account:DE02...</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">The specific resource, when the entry names one</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>resource.id</code>, from <code>identifier</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>customer:c-77</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">A quantity or parameter of the act</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>action.properties</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>{"amount": "123.50", "currency": "EUR"}</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">A second entity the act touches</td>
+            <td class="text-left" rowspan="1" colspan="1">A second evaluation</td>
+            <td class="text-left" rowspan="1" colspan="1">a debit of the source and a payment to the payee</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">A filter the client placed on its request</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>resource.properties</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">a sensitivity filter on a records request</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">An assertion about who is asking</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>subject.properties</code> or <code>context</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">a practitioner role</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-12-3">Entities belong in the five-tuple because every PDP, including one that
+reasons over relationships, can use them. A quantity does not: an amount has
+no identity and no relationships, and a relationship-based engine takes such a
+value as request context for a condition rather than as an object.
+Section 5.3.1 of <span>[<a href="#AUTHZEN" class="cite xref">AUTHZEN</a>]</span> provides for it directly: action properties "can include ...
+parameters of the action that is being requested."<a href="#section-12-3" class="pilcrow">¶</a></p>
+<p id="section-12-4">Do not reduce a value the policy might compare into a category in the mapping.
+A mapping that sends <code>"sensitivity": "high"</code> for any amount over a threshold
+lets the PDP distinguish small payments from large ones, but not 25,000 from
+60,000. COAZ-MCP's discussion of authorization granularity applies equally
+here: an input a mapping does not project is not evaluated by the PDP.<a href="#section-12-4" class="pilcrow">¶</a></p>
+<p id="section-12-5">An assertion about who is asking, carried in an entry, is client-supplied and
+untrusted. The AS has to verify it against an authoritative source; the
+mapping cannot make it trustworthy.<a href="#section-12-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-13">
+      <h2 id="name-security-considerations">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<div id="trust-in-the-type-definer">
+<section id="section-13.1">
+        <h3 id="name-trust-in-the-type-definer">
+<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-trust-in-the-type-definer" class="section-name selfRef">Trust in the Type Definer</a>
+        </h3>
+<p id="section-13.1-1">A declared mapping determines what the PDP is asked. A mapping that omits a
+decision-critical member, or projects it lossily, yields permits that do not
+reflect that member. An AS that adopts a type relies on the type definer
+for its mapping, and the trust it places there is the same trust it already
+places in the type's schema; deployments SHOULD review a mapping when adopting
+a type, as they would review the schema.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
+<p id="section-13.1-2">A type definer that is also the RS addressed by the resulting token can, by a
+poor mapping, only weaken tokens addressed to itself, provided the AS
+restricts each token's audience to the evaluated resource as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
+requires.<a href="#section-13.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="entries-are-client-supplied">
+<section id="section-13.2">
+        <h3 id="name-entries-are-client-supplied">
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-entries-are-client-supplied" class="section-name selfRef">Entries Are Client-Supplied</a>
+        </h3>
+<p id="section-13.2-1">Every entry reaches the AS through the client, including one an RS built for
+a remediation challenge, and the client can alter it. The AS evaluates the
+entry it receives, so an altered entry yields at most a token for what the
+altered entry describes, and only if policy permits that.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="staleness">
+<section id="section-13.3">
+        <h3 id="name-staleness">
+<a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-staleness" class="section-name selfRef">Staleness</a>
+        </h3>
+<p id="section-13.3-1">A permit at issuance holds for the life of the token, and policy or
+relationships can change in that time. The RS's own authorization of each
+call (<a href="#call-time" class="auto internal xref">Section 11</a>) is what bounds the consequence. This binding does not
+make an issuance decision a substitute for a decision at the RS.<a href="#section-13.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="fail-closed-enforcement">
+<section id="section-13.4">
+        <h3 id="name-fail-closed-enforcement">
+<a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-fail-closed-enforcement" class="section-name selfRef">Fail-Closed Enforcement</a>
+        </h3>
+<p id="section-13.4-1">As the framework requires, a mapping error, a denial, or a PDP communication
+failure results in the cell, and therefore the corresponding part of the
+grant, being refused.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-14">
+      <h2 id="name-iana-considerations">
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-14-1">This document has no IANA actions.<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-2"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> does not establish a registry for the members of an authorization
+details type metadata object. Should it establish one, <code>authzen_mapping</code> and
+<code>authzen_cells</code> (<a href="#declaring" class="auto internal xref">Section 6</a>) are candidates for registration there.<a href="#section-14-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-15">
+      <h2 id="name-references">
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-15.1">
+        <h3 id="name-normative-references">
+<a href="#section-15.1" class="section-number selfRef">15.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="AUTHZEN">[AUTHZEN]</dt>
+        <dd>
+<span class="refAuthor">OpenID Foundation AuthZEN Working Group</span>, <span class="refTitle">"Authorization API 1.0"</span>, <time datetime="2026-01-11" class="refDate">11 January 2026</time>, <span>&lt;<a href="https://openid.net/specs/authorization-api-1_0-final.html">https://openid.net/specs/authorization-api-1_0-final.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="CEL">[CEL]</dt>
+        <dd>
+<span class="refAuthor">Google</span>, <span class="refTitle">"Common Expression Language"</span>, <time datetime="2024" class="refDate">2024</time>, <span>&lt;<a href="https://cel.dev/">https://cel.dev/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="COAZFW">[COAZFW]</dt>
+        <dd>
+<span class="refAuthor">Olivier, A.</span> and <span class="refAuthor">A. Tulshibagwale</span>, <span class="refTitle">"COAZ: A Framework for Mapping Information Models to AuthZEN Authorization Requests"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://openid.github.io/authzen/authzen-coaz-framework-1_0.html">https://openid.github.io/authzen/authzen-coaz-framework-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ISSUANCE">[ISSUANCE]</dt>
+        <dd>
+<span class="refAuthor">Gazitt, O.</span>, <span class="refTitle">"AuthZEN Profile for OAuth 2.0 Token Issuance"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://openid.github.io/authzen/authzen-oauth-token-issuance-1_0.html">https://openid.github.io/authzen/authzen-oauth-token-issuance-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RARMETA">[RARMETA]</dt>
+        <dd>
+<span class="refAuthor">Zehavi, Y.</span>, <span class="refTitle">"OAuth 2.0 RAR Metadata and Error Remediation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-rar-metadata-remediation-00</span>, <time datetime="2026-08-23" class="refDate">23 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-rar-metadata-remediation-00">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-rar-metadata-remediation-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9396">[RFC9396]</dt>
+      <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Richer, J.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"OAuth 2.0 Rich Authorization Requests"</span>, <span class="seriesInfo">RFC 9396</span>, <span class="seriesInfo">DOI 10.17487/RFC9396</span>, <time datetime="2023-05" class="refDate">May 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9396">https://www.rfc-editor.org/rfc/rfc9396</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-15.2">
+        <h3 id="name-informative-references">
+<a href="#section-15.2" class="section-number selfRef">15.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="AUTHMETA">[AUTHMETA]</dt>
+        <dd>
+<span class="refAuthor">Zehavi, Y.</span>, <span class="refTitle">"OAuth 2.0 Authority Metadata"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-zehavi-oauth-authority-metadata-00</span>, <time datetime="2026-10-11" class="refDate">11 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-authority-metadata-00">https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-authority-metadata-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="COAZMCP">[COAZMCP]</dt>
+        <dd>
+<span class="refAuthor">Tulshibagwale, A.</span> and <span class="refAuthor">A. Olivier</span>, <span class="refTitle">"COAZ-MCP 2026-07-28: COAZ Binding for the Model Context Protocol 2026-07-28"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html">https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="MCP">[MCP]</dt>
+        <dd>
+<span class="refTitle">"Model Context Protocol Specification, Version 2026-07-28"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://modelcontextprotocol.io/specification/2026-07-28">https://modelcontextprotocol.io/specification/2026-07-28</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9728">[RFC9728]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Hunt, P.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth 2.0 Protected Resource Metadata"</span>, <span class="seriesInfo">RFC 9728</span>, <span class="seriesInfo">DOI 10.17487/RFC9728</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9728">https://www.rfc-editor.org/rfc/rfc9728</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="relationship-to-other-specifications">
+<section id="appendix-A">
+      <h2 id="name-relationship-to-other-speci">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-relationship-to-other-speci" class="section-name selfRef">Relationship to Other Specifications</a>
+      </h2>
+<div id="coaz-framework-and-coaz-mcp">
+<section id="appendix-A.1">
+        <h3 id="name-coaz-framework-and-coaz-mcp">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-coaz-framework-and-coaz-mcp" class="section-name selfRef">COAZ Framework and COAZ-MCP</a>
+        </h3>
+<p id="appendix-A.1-1">This document is a binding of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> and follows the structure of
+<span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span>. It reuses COAZ-MCP's <code>params</code> variable and its subject-identity
+claim, so that a tool's declared mapping, carried in the tool's <code>_meta</code>, can
+be adopted as a type's <code>authzen_mapping</code> and used unchanged (<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authzen-profile-for-oauth-20-token-issuance">
+<section id="appendix-A.2">
+        <h3 id="name-authzen-profile-for-oauth-2">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-authzen-profile-for-oauth-2" class="section-name selfRef">AuthZEN Profile for OAuth 2.0 Token Issuance</a>
+        </h3>
+<p id="appendix-A.2-1"><span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines the issuance decision this binding plugs into: the batch,
+the gate tuples, the cell decomposition, and how decisions shape the token.
+This binding replaces the per-cell mapping for types that declare a mapping;
+its default mapping is that per-cell mapping. For types that declare
+<code>authzen_cells</code>, it also changes how an entry is split into cells and how a
+denied cell narrows it, and adds to the structural check.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="oauth-20-rar-metadata-and-error-remediation">
+<section id="appendix-A.3">
+        <h3 id="name-oauth-20-rar-metadata-and-e">
+<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-oauth-20-rar-metadata-and-e" class="section-name selfRef">OAuth 2.0 RAR Metadata and Error Remediation</a>
+        </h3>
+<p id="appendix-A.3-1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> defines the types metadata endpoint where a mapping is published,
+and the remediation challenge with which an RS tells a client which entry to
+request. It defines no consumer of the types metadata within its own flow;
+this binding adds one, the AS's issuance decision.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="oauth-20-authority-metadata">
+<section id="appendix-A.4">
+        <h3 id="name-oauth-20-authority-metadata">
+<a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-oauth-20-authority-metadata" class="section-name selfRef">OAuth 2.0 Authority Metadata</a>
+        </h3>
+<p id="appendix-A.4-1"><span>[<a href="#AUTHMETA" class="cite xref">AUTHMETA</a>]</span> publishes, in protected resource metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>, what the
+actions of a scope or authorization details type mean. That is information a
+PDP can use when answering; a mapping is how a PEP forms the question. The two
+are complementary and independent.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="vectors">
+<section id="appendix-B">
+      <h2 id="name-test-vectors">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-test-vectors" class="section-name selfRef">Test Vectors</a>
+      </h2>
+<p id="appendix-B-1">Test vectors for the AS side of this binding are published at
+<a href="https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar">https://github.com/ogazitt/oauth-authzen/tree/main/test-vectors/coaz-rar</a>.
+Each gives an AS's adopted types metadata and a token request, and lists the
+cells of each entry, the evaluations each cell's mapping produces, the PDP's
+decision for each, and the resulting grant or error. The gate tuples and
+the top-level <code>subject</code> and <code>context</code> of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are left out.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">An AS conforms on a vector if it produces the listed cells and evaluations
+in order and, given the listed decisions, the listed result. Where an entry
+or element narrows into several, any split that holds exactly the same
+combinations conforms.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="open-issues">
+<section id="appendix-C">
+      <h2 id="name-open-issues">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<p id="appendix-C-1">This section is to be removed before publication. Each item is tracked as
+an issue in the editor's repository.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-C-2">
+<li id="appendix-C-2.1">
+          <p id="appendix-C-2.1.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
+<code>authzen_mapping</code> and <code>authzen_cells</code> have no registered home.
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)
+Carrying the mapping in the type's <code>schema</code> instead was dropped for the
+reason COAZ-MCP moved to <code>_meta</code> (<a href="#declaring" class="auto internal xref">Section 6</a>).
+<strong>Proposed resolution:</strong> <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> adds a rule that a consumer ignores
+type metadata members it does not understand, with a registry of members
+as a complement, and both members are registered there
+(<a href="#iana-considerations" class="auto internal xref">Section 14</a>). Requested of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> in
+<a href="https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/issues/19">its issue #19</a>.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-C-2.2">
+          <p id="appendix-C-2.2.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
+has been proposed but not yet merged
+(<a href="https://github.com/openid/authzen/pull/810">openid/authzen#810</a>).
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
+into cells and narrows it, which depends on a change to <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
+that lets a binding do so
+(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-C-2.3">
+          <p id="appendix-C-2.3.1">Should the mapping be able to name the claims it requires of the
+prospective token, instead of relying on optional selection?
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)
+<strong>Proposed resolution:</strong> no. Every mapping uses optional selection for
+any claim other than the subject-identity claim
+(<a href="#prospective-token" class="auto internal xref">Section 3.4</a>), which needs no new member and no negotiation
+between a type definer and an AS.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-C-2.4">
+          <p id="appendix-C-2.4.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
+deployed type that needs to narrow a list inside an element, which none
+of the options listed there serves?
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-D">
+      <h2 id="name-acknowledgments">
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-D-1">The approach follows COAZ-MCP, by Atul Tulshibagwale and Alex Olivier, and
+builds on Yaron Zehavi's work on authorization details type metadata and
+remediation.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="document-history">
+<section id="appendix-E">
+      <h2 id="name-document-history">
+<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      </h2>
+<div id="history-01">
+<section id="appendix-E.1">
+        <h3 id="name-01">
+<a href="#appendix-E.1" class="section-number selfRef">E.1. </a><a href="#name-01" class="section-name selfRef">-01</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="appendix-E.1-1.1">
+            <p id="appendix-E.1-1.1.1">Scoped to token issuance. The AS is the only enforcement point this
+document defines; the RS's use of the mapping is described in a
+non-normative section (<a href="#call-time" class="auto internal xref">Section 11</a>).<a href="#appendix-E.1-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.2">
+            <p id="appendix-E.1-1.2.1">Permits <code>for_each</code> in an <code>evaluations</code> entry, for one decision per list
+element with the entry decided whole (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#appendix-E.1-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.3">
+            <p id="appendix-E.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
+decided one by one, each with its own locations, actions, and datatypes,
+and defines how a denied cell narrows or splits an element (<a href="#lists" class="auto internal xref">Section 3.2</a>,
+<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#appendix-E.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.4">
+            <p id="appendix-E.1-1.4.1">Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from its
+<code>_meta</code>, and is no longer read from a type's <code>schema</code>; <code>params</code> matches a
+<code>tools/call</code>; <code>subject.id</code> uses the subject-identity claim.<a href="#appendix-E.1-1.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.5">
+            <p id="appendix-E.1-1.5.1">Requires optional selection for every token claim other than the
+subject-identity claim.<a href="#appendix-E.1-1.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.6">
+            <p id="appendix-E.1-1.6.1">Adds test vectors for the AS (<a href="#vectors" class="auto internal xref">Appendix B</a>).<a href="#appendix-E.1-1.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.1-1.7">
+            <p id="appendix-E.1-1.7.1">Adds a worked example of the default mapping, and opens each example with
+the entry it is about.<a href="#appendix-E.1-1.7.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="history-00">
+<section id="appendix-E.2">
+        <h3 id="name-00">
+<a href="#appendix-E.2" class="section-number selfRef">E.2. </a><a href="#name-00" class="section-name selfRef">-00</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="appendix-E.2-1.1">
+            <p id="appendix-E.2-1.1.1">Initial version.<a href="#appendix-E.2-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="notices">
+<section id="appendix-F">
+      <h2 id="name-notices">
+<a href="#appendix-F" class="section-number selfRef">Appendix F. </a><a href="#name-notices" class="section-name selfRef">Notices</a>
+      </h2>
+<p id="appendix-F-1">Copyright (c) 2026 The OpenID Foundation.<a href="#appendix-F-1" class="pilcrow">¶</a></p>
+<p id="appendix-F-2">The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer,
+or other interested party a non-exclusive, royalty free, worldwide copyright
+license to reproduce, prepare derivative works from, distribute, perform and
+display, this Implementers Draft, Final Specification, or Final Specification
+Incorporating Errata Corrections solely for the purposes of (i) developing
+specifications, and (ii) implementing Implementers Drafts, Final
+Specifications, and Final Specification Incorporating Errata Corrections based
+on such documents, provided that attribution be made to the OIDF as the source
+of the material, but that such attribution does not indicate an endorsement by
+the OIDF.<a href="#appendix-F-2" class="pilcrow">¶</a></p>
+<p id="appendix-F-3">The technology described in this specification was made available from
+contributions from various sources, including members of the OpenID Foundation
+and others. Although the OpenID Foundation has taken steps to help ensure that
+the technology is available for distribution, it takes no position regarding
+the validity or scope of any intellectual property or other rights that might
+be claimed to pertain to the implementation or use of the technology described
+in this specification or the extent to which any license under such rights
+might or might not be available; neither does it represent that it has made
+any independent effort to identify any such rights. The OpenID Foundation and
+the contributors to this specification make no (and hereby expressly disclaim
+any) warranties (express, implied, or otherwise), including implied warranties
+of merchantability, non-infringement, fitness for a particular purpose, or
+title, related to this specification, and the entire risk as to implementing
+this specification is assumed by the implementer. The OpenID Intellectual
+Property Rights policy (found at openid.net) requires contributors to offer a
+patent promise not to assert certain patent claims against other contributors
+and against implementers. OpenID invites any interested party to bring to its
+attention any copyrights, patents, patent applications, or other proprietary
+rights that may cover technology that may be required to practice this
+specification.<a href="#appendix-F-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-G">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Omri Gazitt</span></div>
+<div dir="auto" class="left"><span class="org">Independent</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:ogazitt@gmail.com" class="email">ogazitt@gmail.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
