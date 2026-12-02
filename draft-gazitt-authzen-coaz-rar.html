@@ -1293,8 +1293,8 @@ that processes it. Open banking and health ecosystems define types that many
 servers must handle, which is why <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends
 collision-resistant type names for APIs "expected to be deployed across
 different servers." The resource server (RS) whose API a type describes is
-another definer. So is a Model Context Protocol <span>[<a href="#MCP" class="cite xref">MCP</a>]</span> server, whose tool
-input schemas are type definitions in all but name.<a href="#section-1-2" class="pilcrow">¶</a></p>
+another definer. So is a Model Context Protocol <span>[<a href="#MCP" class="cite xref">MCP</a>]</span> server, whose tools
+are type definitions in all but name.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">RFC 9396 leaves the decision to grant an entry to each AS. Two pieces of
 adjacent work narrow that gap from different sides:<a href="#section-1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -1317,7 +1317,7 @@ client exactly which entry to request.<a href="#section-1-4.2.1" class="pilcrow"
 The party that knows is the type's definer. The COAZ Framework <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>
 exists for exactly this split between a party that describes an operation and
 a party that enforces it: COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> lets an MCP server declare, in
-a tool's input schema, how a call to that tool maps onto an AuthZEN request,
+a tool's metadata, how a call to that tool maps onto an AuthZEN request,
 so that a gateway with no knowledge of the server's business logic can
 enforce it.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">This specification is COAZ-RAR, the COAZ binding for authorization details. It
@@ -1410,7 +1410,7 @@ under <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>.<a href=
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Mapping location</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <code>authzen_mapping</code> in the type's metadata entry, else <code>x-authzen-mapping</code> in the type's schema, else the default (<a href="#declaring" class="auto internal xref">Section 6</a>)</td>
+              <code>authzen_mapping</code> in the type's metadata entry, else the default (<a href="#declaring" class="auto internal xref">Section 6</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Literal/expression discriminator</td>
@@ -1564,10 +1564,12 @@ the list element the cell came from (<a href="#lists" class="auto internal xref"
 <dt id="section-3-2.7">
 <code>params</code>:</dt>
         <dd style="margin-left: 1.5em" id="section-3-2.8">
-          <p id="section-3-2.8.1"><code>{"name": &lt;type&gt;, "arguments": &lt;detail&gt;}</code>: the entry in the shape COAZ-MCP
-<span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> exposes for <code>tools/call</code>. It exists so that a mapping written for
-an MCP tool runs unchanged when that tool is also used as an authorization
-details type (<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+          <p id="section-3-2.8.1">The entry in the shape COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> exposes for <code>tools/call</code>: a
+map whose <code>name</code> is the tool's name for a type adopted from an MCP tool and
+the entry's <code>type</code> otherwise, and whose <code>arguments</code> is the entry without its
+<code>type</code> member. It exists so that a mapping written for an MCP tool runs
+unchanged when that tool is also used as an authorization details type
+(<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1809,13 +1811,14 @@ order.<a href="#section-3.3-11" class="pilcrow">¶</a></p>
 <a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-the-prospective-token" class="section-name selfRef">The Prospective Token</a>
         </h3>
 <p id="section-3.4-1">At issuance there is no token yet. The AS binds <code>token</code> to the
-claims it will place in the token it is about to issue: at least <code>sub</code>,
-<code>client_id</code>, and <code>aud</code>, and any other claim it will mint that does not depend
-on the PDP's response. Claims that the PDP's response would add, such as those
-of the <code>claims</code> key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">A mapping MUST use optional selection (<code>.?</code>) for any claim other than <code>sub</code>,
-so that an AS that does not mint the claim produces an absent value rather
-than a mapping error.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+claims it will place in the token it is about to issue: at least the
+subject-identity claim (<a href="#declared-mappings" class="auto internal xref">Section 8</a>), <code>client_id</code>, and <code>aud</code>, and
+any other claim it will mint that does not depend on the PDP's response.
+Claims that the PDP's response would add, such as those of the <code>claims</code> key
+of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, are not available.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">A mapping MUST use optional selection (<code>.?</code>) for any claim other than the
+subject-identity claim, so that an AS that does not mint the claim produces
+an absent value rather than a mapping error.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="enrichment">
@@ -1930,28 +1933,26 @@ one by one (<a href="#lists" class="auto internal xref">Section 3.2</a>). It can
           <p id="section-6-4.1.1">If the type's metadata object has an <code>authzen_mapping</code> member, use it.<a href="#section-6-4.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-4.2">
-          <p id="section-6-4.2.1">Otherwise, if the type's <code>schema</code> (or the document at its <code>schema_uri</code>)
-has an <code>x-authzen-mapping</code> member at its top level, use it. This is where
-COAZ-MCP places a tool's mapping, so a tool's input schema adopted as a
-type's schema brings its mapping with it.<a href="#section-6-4.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="section-6-4.3">
-          <p id="section-6-4.3.1">Otherwise, use the default mapping (<a href="#default-mapping" class="auto internal xref">Section 7</a>).<a href="#section-6-4.3.1" class="pilcrow">¶</a></p>
+          <p id="section-6-4.2.1">Otherwise, use the default mapping (<a href="#default-mapping" class="auto internal xref">Section 7</a>).<a href="#section-6-4.2.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-6-5">The mapping is authored by the type definer, which is the authority for it
+<p id="section-6-5">The mapping is not read from the type's <code>schema</code>. A JSON Schema describes the
+entry's members and is not a namespace this binding controls, which is also
+why COAZ-MCP carries a tool's mapping in the tool's <code>_meta</code> rather than in its
+input schema.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-6">The mapping is authored by the type definer, which is the authority for it
 as it is for the type's schema. The type definer may be an ecosystem, an RS,
 or an MCP server. An AS operator <strong>adopts</strong> the mapping in the same act by
 which it adopts the type's schema today, and takes it on as configuration; the
 AS does not fetch a mapping from a type definer at request time. The AS's
 types metadata endpoint is where others can read the mapping, not the source
 of its authority. Where one type is used by several RSs, possibly under
-different operators, the type and its mapping are their shared vocabulary.<a href="#section-6-5" class="pilcrow">¶</a></p>
-<p id="section-6-6">The types metadata endpoint is not access-controlled. Publishing a mapping
+different operators, the type and its mapping are their shared vocabulary.<a href="#section-6-6" class="pilcrow">¶</a></p>
+<p id="section-6-7">The types metadata endpoint is not access-controlled. Publishing a mapping
 there discloses which members of a type the policy considers, which is the
 shape of the authorization question and not the policy that answers it. An AS
 that considers even that shape sensitive can omit <code>authzen_mapping</code> from the
-metadata it publishes; it needs only its own configured copy.<a href="#section-6-6" class="pilcrow">¶</a></p>
+metadata it publishes; it needs only its own configured copy.<a href="#section-6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="default-mapping">
@@ -2086,20 +2087,28 @@ whose decisions depend on a specific resource declares a mapping
       </h2>
 <p id="section-8-1">A type definer MAY declare a mapping for a type. A declared mapping overrides
 the default for every cell of every entry of that type, and for no other type.<a href="#section-8-1" class="pilcrow">¶</a></p>
-<p id="section-8-2"><code>subject.id</code> is trust-anchored, enforced by verification. A declared mapping
-MAY set <code>subject.id</code>; if it does, it MUST set it to <code>$token.sub</code>, and the AS
-MUST verify that the resolved value equals the subject <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> places in
-the request. A mismatch is a mapping error. If a declared mapping omits
-<code>subject</code> or <code>subject.id</code>, the AS supplies them as it would for the default
-mapping.<a href="#section-8-2" class="pilcrow">¶</a></p>
-<p id="section-8-3">A declared mapping using the <code>evaluations</code> envelope MUST NOT set <code>subject</code> in
+<p id="section-8-2"><code>subject.id</code> comes from the <strong>subject-identity claim</strong> of the token, as
+COAZ-MCP <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span> defines it: <code>sub</code>, unless the deployment designates an
+on-behalf-of claim in its place, for a token whose <code>sub</code> is the agent rather
+than the user it acts for. This document writes <code>$token.sub</code> for it; where a
+claim <code>C</code> is designated, read <code>$token.C</code>.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3"><code>subject.id</code> is trust-anchored, enforced by verification. A declared mapping
+MAY set <code>subject.id</code>; if it does, it MUST set it to the subject-identity
+claim, and the AS MUST verify that the resolved value equals the subject
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> places in the request. A mismatch is a mapping error. If a
+declared mapping omits <code>subject</code> or <code>subject.id</code>, the AS supplies them as it
+would for the default mapping.<a href="#section-8-3" class="pilcrow">¶</a></p>
+<p id="section-8-4">COAZ-MCP lets a declared mapping take <code>subject.id</code> from elsewhere in some
+deployments. This binding does not: the AS decides whom it is issuing a token
+to, and a type definer cannot name someone else.<a href="#section-8-4" class="pilcrow">¶</a></p>
+<p id="section-8-5">A declared mapping using the <code>evaluations</code> envelope MUST NOT set <code>subject</code> in
 any entry of its <code>evaluations</code> array; the AS MUST treat one that does as a
-mapping error.<a href="#section-8-3" class="pilcrow">¶</a></p>
-<p id="section-8-4">Every attribute a declared mapping supplies other than the verified
+mapping error.<a href="#section-8-5" class="pilcrow">¶</a></p>
+<p id="section-8-6">Every attribute a declared mapping supplies other than the verified
 <code>subject.id</code>, including <code>subject.type</code> and every <code>properties</code> member, is
 untrusted input under Section 2.9 of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span>. A policy that grants on the
 basis of an elevated role or privilege MUST rely on the verified <code>subject.id</code>,
-not on a declared <code>subject.type</code>.<a href="#section-8-4" class="pilcrow">¶</a></p>
+not on a declared <code>subject.type</code>.<a href="#section-8-6" class="pilcrow">¶</a></p>
 <div id="ex-payment">
 <section id="section-8.1">
         <h3 id="name-payment-initiation">
@@ -2477,13 +2486,19 @@ still decides each call itself (<a href="#call-time" class="auto internal xref">
         </h3>
 <p id="section-8.6-1">An MCP tool can be used as an authorization details type: its <code>type</code> is a URI
 naming the tool, its members are the tool's arguments, and its schema is the
-tool's input schema. If that input schema carries a COAZ-MCP <code>x-authzen-mapping</code>,
-step 2 of <a href="#declaring" class="auto internal xref">Section 6</a> selects it, and the <code>params</code> variable lets it run
-unchanged at the AS: <code>params.arguments</code> is the entry, as it would be the
-<code>tools/call</code> arguments at an MCP gateway, and <code>token.sub</code> is the subject.<a href="#section-8.6-1" class="pilcrow">¶</a></p>
-<p id="section-8.6-2">An entry built from the arguments of a specific call, such as one an MCP
+tool's <code>inputSchema</code>. An AS that adopts a tool as a type takes the tool's
+declared mapping, under the <code>net.openid.authzen/coaz-mcp</code> key of the tool's
+<code>_meta</code> <span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span>, as the type's <code>authzen_mapping</code>, in the same act by
+which it takes the tool's <code>inputSchema</code> as the type's <code>schema</code>.<a href="#section-8.6-1" class="pilcrow">¶</a></p>
+<p id="section-8.6-2">The <code>params</code> variable lets that mapping run unchanged at the AS:
+<code>params.name</code> is the tool's name and <code>params.arguments</code> is the entry without
+its <code>type</code>, as they would be in a <code>tools/call</code> at an MCP gateway. The one
+difference is the subject. A COAZ-MCP mapping MAY take <code>subject.id</code> from
+outside the token for some deployments; this binding does not allow that
+(<a href="#declared-mappings" class="auto internal xref">Section 8</a>), so such a mapping is a mapping error at the AS.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
+<p id="section-8.6-3">An entry built from the arguments of a specific call, such as one an MCP
 gateway puts in a remediation challenge, gives the AS a decision on those
-concrete arguments at issuance, which it otherwise does not have.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
+concrete arguments at issuance, which it otherwise does not have.<a href="#section-8.6-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2787,11 +2802,11 @@ details type metadata object. Should it establish one, <code>authzen_mapping</co
 <dd class="break"></dd>
 <dt id="COAZMCP">[COAZMCP]</dt>
         <dd>
-<span class="refAuthor">Tulshibagwale, A.</span> and <span class="refAuthor">A. Olivier</span>, <span class="refTitle">"COAZ-MCP: COAZ Binding for the Model Context Protocol"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html">https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html</a>&gt;</span>. </dd>
+<span class="refAuthor">Tulshibagwale, A.</span> and <span class="refAuthor">A. Olivier</span>, <span class="refTitle">"COAZ-MCP 2026-07-28: COAZ Binding for the Model Context Protocol 2026-07-28"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html">https://openid.github.io/authzen/authzen-coaz-mcp-binding-1_0.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="MCP">[MCP]</dt>
         <dd>
-<span class="refTitle">"Model Context Protocol Specification"</span>, <time datetime="2025" class="refDate">2025</time>, <span>&lt;<a href="https://modelcontextprotocol.io/specification">https://modelcontextprotocol.io/specification</a>&gt;</span>. </dd>
+<span class="refTitle">"Model Context Protocol Specification, Version 2026-07-28"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://modelcontextprotocol.io/specification/2026-07-28">https://modelcontextprotocol.io/specification/2026-07-28</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9728">[RFC9728]</dt>
       <dd>
@@ -2813,9 +2828,9 @@ details type metadata object. Should it establish one, <code>authzen_mapping</co
 <a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-coaz-framework-and-coaz-mcp" class="section-name selfRef">COAZ Framework and COAZ-MCP</a>
         </h3>
 <p id="appendix-A.1-1">This document is a binding of <span>[<a href="#COAZFW" class="cite xref">COAZFW</a>]</span> and follows the structure of
-<span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span>. It reuses COAZ-MCP's mapping location, the tool input schema, as
-its second selection step, and its <code>params</code> variable, so that a tool's mapping
-can be used unchanged.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<span>[<a href="#COAZMCP" class="cite xref">COAZMCP</a>]</span>. It reuses COAZ-MCP's <code>params</code> variable and its subject-identity
+claim, so that a tool's declared mapping, carried in the tool's <code>_meta</code>, can
+be adopted as a type's <code>authzen_mapping</code> and used unchanged (<a href="#mcp-tools" class="auto internal xref">Section 8.6</a>).<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authzen-profile-for-oauth-20-token-issuance">
@@ -2933,11 +2948,17 @@ and defines how a denied cell narrows or splits an element (<a href="#lists" cla
 <a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-D.1-1.4">
-            <p id="appendix-D.1-1.4.1">Requires optional selection for every token claim other than <code>sub</code>.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-D.1-1.4.1">Aligns with COAZ-MCP 2026-07-28: a tool's mapping now comes from its
+<code>_meta</code>, and is no longer read from a type's <code>schema</code>; <code>params</code> matches a
+<code>tools/call</code>; <code>subject.id</code> uses the subject-identity claim.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-D.1-1.5">
-            <p id="appendix-D.1-1.5.1">Adds a worked example of the default mapping, and opens each example with
-the entry it is about.<a href="#appendix-D.1-1.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-D.1-1.5.1">Requires optional selection for every token claim other than the
+subject-identity claim.<a href="#appendix-D.1-1.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-D.1-1.6">
+            <p id="appendix-D.1-1.6.1">Adds a worked example of the default mapping, and opens each example with
+the entry it is about.<a href="#appendix-D.1-1.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
