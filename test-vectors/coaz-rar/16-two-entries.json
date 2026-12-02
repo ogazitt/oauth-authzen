@@ -1,0 +1,269 @@
+{
+  "name": "16-two-entries",
+  "description": "RFC 9396 Figure 3: two entries of different types, one with the default mapping and one with a declared mapping. Cells run in order across entries, and each entry narrows on its own.",
+  "sections": [
+    "Cells",
+    "Default Mapping",
+    "Declared Mappings"
+  ],
+  "type_metadata": {
+    "account_information": {},
+    "payment_initiation": {
+      "authzen_mapping": {
+        "evaluation": {
+          "action": {
+            "name": "$cell.action",
+            "properties": {
+              "amount": "$detail.instructedAmount.amount",
+              "currency": "$detail.instructedAmount.currency"
+            }
+          },
+          "context": {
+            "agent": "$token.?client_id"
+          },
+          "resource": {
+            "id": "$detail.creditorAccount.iban",
+            "type": "creditor_account"
+          }
+        }
+      }
+    }
+  },
+  "limits": {
+    "max_cells_per_entry": 1000,
+    "max_evaluations_per_cell": 100
+  },
+  "targets": [
+    "https://example.com/accounts",
+    "https://example.com/payments"
+  ],
+  "prospective_token": {
+    "aud": [
+      "https://example.com/accounts",
+      "https://example.com/payments"
+    ],
+    "client_id": "client-1",
+    "sub": "alice"
+  },
+  "authorization_details": [
+    {
+      "actions": [
+        "list_accounts",
+        "read_balances",
+        "read_transactions"
+      ],
+      "locations": [
+        "https://example.com/accounts"
+      ],
+      "type": "account_information"
+    },
+    {
+      "actions": [
+        "initiate",
+        "status",
+        "cancel"
+      ],
+      "creditorAccount": {
+        "iban": "DE02100100109307118603"
+      },
+      "creditorName": "Merchant A",
+      "instructedAmount": {
+        "amount": "123.50",
+        "currency": "EUR"
+      },
+      "locations": [
+        "https://example.com/payments"
+      ],
+      "remittanceInformationUnstructured": "Ref Number Merchant",
+      "type": "payment_initiation"
+    }
+  ],
+  "cells": [
+    {
+      "entry": 0,
+      "cell": {
+        "action": "list_accounts",
+        "location": "https://example.com/accounts",
+        "name": "list_accounts"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "list_accounts"
+          },
+          "resource": {
+            "id": "https://example.com/accounts",
+            "type": "account_information"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read_balances",
+        "location": "https://example.com/accounts",
+        "name": "read_balances"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read_balances"
+          },
+          "resource": {
+            "id": "https://example.com/accounts",
+            "type": "account_information"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 0,
+      "cell": {
+        "action": "read_transactions",
+        "location": "https://example.com/accounts",
+        "name": "read_transactions"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "read_transactions"
+          },
+          "resource": {
+            "id": "https://example.com/accounts",
+            "type": "account_information"
+          }
+        }
+      ],
+      "decisions": [
+        false
+      ]
+    },
+    {
+      "entry": 1,
+      "cell": {
+        "action": "initiate",
+        "location": "https://example.com/payments",
+        "name": "initiate"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "initiate",
+            "properties": {
+              "amount": "123.50",
+              "currency": "EUR"
+            }
+          },
+          "resource": {
+            "id": "DE02100100109307118603",
+            "type": "creditor_account"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 1,
+      "cell": {
+        "action": "status",
+        "location": "https://example.com/payments",
+        "name": "status"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "status",
+            "properties": {
+              "amount": "123.50",
+              "currency": "EUR"
+            }
+          },
+          "resource": {
+            "id": "DE02100100109307118603",
+            "type": "creditor_account"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        true
+      ]
+    },
+    {
+      "entry": 1,
+      "cell": {
+        "action": "cancel",
+        "location": "https://example.com/payments",
+        "name": "cancel"
+      },
+      "evaluations": [
+        {
+          "action": {
+            "name": "cancel",
+            "properties": {
+              "amount": "123.50",
+              "currency": "EUR"
+            }
+          },
+          "resource": {
+            "id": "DE02100100109307118603",
+            "type": "creditor_account"
+          },
+          "context": {
+            "agent": "client-1"
+          }
+        }
+      ],
+      "decisions": [
+        false
+      ]
+    }
+  ],
+  "result": {
+    "authorization_details": [
+      {
+        "actions": [
+          "list_accounts",
+          "read_balances"
+        ],
+        "locations": [
+          "https://example.com/accounts"
+        ],
+        "type": "account_information"
+      },
+      {
+        "actions": [
+          "initiate",
+          "status"
+        ],
+        "creditorAccount": {
+          "iban": "DE02100100109307118603"
+        },
+        "creditorName": "Merchant A",
+        "instructedAmount": {
+          "amount": "123.50",
+          "currency": "EUR"
+        },
+        "locations": [
+          "https://example.com/payments"
+        ],
+        "remittanceInformationUnstructured": "Ref Number Merchant",
+        "type": "payment_initiation"
+      }
+    ]
+  }
+}

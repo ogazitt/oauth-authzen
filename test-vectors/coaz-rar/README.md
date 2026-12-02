@@ -17,7 +17,7 @@ each cell, and what is granted given the PDP's decisions.
 | `prospective_token` | The claims bound to `token`. |
 | `authorization_details` | The request's entries. |
 | `enriched_authorization_details` | If present, the entries after the AS's enrichment; the mapping runs on these. |
-| `cells` | In order: each cell (the `cell` input variable), the evaluations its mapping produces, and the PDP's decision for each. The decisions are inputs. |
+| `cells` | In order across all entries: the index of the entry in `authorization_details` (`entry`), the cell (the `cell` input variable), the evaluations its mapping produces, and the PDP's decision for each. The decisions are inputs. |
 | `result` | Either `authorization_details` (what is granted), or `error` with `pdp_called`, which says whether the error came before or after the PDP was asked. |
 
 ## What a vector leaves out
@@ -56,3 +56,4 @@ hand.
 | [`13-cells-member-missing`](13-cells-member-missing.json) | An element lacks the member authzen_cells names for actions. Mapping error; the PDP is not called. |
 | [`14-cells-over-limit`](14-cells-over-limit.json) | Figure 4 forms three cells; the AS's limit is two. Rejected before the PDP is asked. |
 | [`15-for-each-over-limit`](15-for-each-over-limit.json) | for_each over two units; the AS's limit is one evaluation per cell. Mapping error; the PDP is not called. |
+| [`16-two-entries`](16-two-entries.json) | RFC 9396 Figure 3: two entries of different types, one with the default mapping and one with a declared mapping. Cells run in order across entries, and each entry narrows on its own. |
