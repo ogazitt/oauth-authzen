@@ -1080,7 +1080,7 @@ svg {
 <dd class="workgroup">OpenID AuthZEN</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-01" class="published">1 December 2026</time>
+<time datetime="2026-12-02" class="published">2 December 2026</time>
     </dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
@@ -1547,8 +1547,8 @@ including <code>type</code>, after any enrichment by the AS (<a href="#enrichmen
 <dt id="section-3-2.3">
 <code>cell</code>:</dt>
         <dd style="margin-left: 1.5em" id="section-3-2.4">
-          <p id="section-3-2.4.1">The cell being evaluated (<a href="#cells" class="auto internal xref">Section 3.1</a>): a map with a <code>location</code> key (string), an <code>action</code> key (string), a
-<code>datatype</code> key (string) that is present only when the cell has a datatype,
+          <p id="section-3-2.4.1">The cell being evaluated (<a href="#cells" class="auto internal xref">Section 3.1</a>): a map with a <code>location</code> key
+(string), an <code>action</code> key (string), a <code>datatype</code> key (string) that is present only when the cell has a datatype,
 and a <code>name</code> key (string) holding the action name <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the
 cell: the action alone, or the action and datatype joined by a colon. For a
 type that declares <code>authzen_cells</code>, <code>cell</code> also has an <code>item</code> key holding
@@ -1620,57 +1620,64 @@ the list in the type's metadata (<a href="#declaring" class="auto internal xref"
 <pre>
 "authzen_cells": {
   "items": "permissions",
-  "location": "path",
+  "locations": "path",
   "actions": "access"
 }
 </pre><a href="#section-3.2-5" class="pilcrow">¶</a>
 </div>
 <p id="section-3.2-6">This tells the AS that each element of <code>permissions</code> is its own request,
-that <code>path</code> says where, and that <code>access</code> says what. The AS asks the PDP one
-question for each path and access value, using the type's mapping (the
-default mapping, if none is declared). If the PDP denies write on
-<code>/myfiles/A/X</code>, the AS removes <code>write</code> from that element and grants the rest
-(<a href="#ex-files" class="auto internal xref">Section 8.4</a>).<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+that an element's <code>path</code> is its location, and that its <code>access</code> is its
+actions. The AS asks the PDP one question for each path and access value,
+using the type's mapping (the default mapping, if none is declared). If the
+PDP denies write on <code>/myfiles/A/X</code>, the AS removes <code>write</code> from that element
+and grants the rest (<a href="#ex-files" class="auto internal xref">Section 8.4</a>).<a href="#section-3.2-6" class="pilcrow">¶</a></p>
 <p id="section-3.2-7">The members of <code>authzen_cells</code> are:<a href="#section-3.2-7" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.2-8">
           <dt id="section-3.2-8.1">
 <code>items</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-3.2-8.2">
             <p id="section-3.2-8.2.1">REQUIRED. String. The name of the list: a member of the entry whose value
-is an array.<a href="#section-3.2-8.2.1" class="pilcrow">¶</a></p>
+is an array of objects.<a href="#section-3.2-8.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.2-8.3">
-<code>location</code>:</dt>
+<code>locations</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-3.2-8.4">
-            <p id="section-3.2-8.4.1">OPTIONAL. String. The name of the member of each element that holds the
-location, as a string. If it is not declared, the entry's locations are
-used, as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms them.<a href="#section-3.2-8.4.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-8.4.1">OPTIONAL. String. The name of the member of each element that holds its
+locations.<a href="#section-3.2-8.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.2-8.5">
 <code>actions</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-3.2-8.6">
-            <p id="section-3.2-8.6.1">OPTIONAL. String. The name of the member of each element that holds the
-actions, as an array of strings. If it is not declared, the entry's actions
-are used, as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms them.<a href="#section-3.2-8.6.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-8.6.1">OPTIONAL. String. The name of the member of each element that holds its
+actions.<a href="#section-3.2-8.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-3.2-8.7">
+<code>datatypes</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-3.2-8.8">
+            <p id="section-3.2-8.8.1">OPTIONAL. String. The name of the member of each element that holds its
+datatypes.<a href="#section-3.2-8.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-3.2-9">Each value is a member name, not a path or an expression.<a href="#section-3.2-9" class="pilcrow">¶</a></p>
-<p id="section-3.2-10">For each element, in order, the AS forms one cell for each combination of a
-location and an action:<a href="#section-3.2-10" class="pilcrow">¶</a></p>
+<p id="section-3.2-9"><code>locations</code>, <code>actions</code>, and <code>datatypes</code> are named after the common data
+fields of <span><a href="https://rfc-editor.org/rfc/rfc9396#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, and each says which member of an
+element plays that field's role. Each value is a member name, not a path or
+an expression. The member it names holds either a string, which is one
+value, or a non-empty array of strings.<a href="#section-3.2-9" class="pilcrow">¶</a></p>
+<p id="section-3.2-10">An element asks for every combination of its values, just as an entry does.
+For each element, in order, the AS forms one cell for each combination of a
+location, an action, and a datatype (if there are any datatypes):<a href="#section-3.2-10" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2-11.1">
-            <p id="section-3.2-11.1.1">The location is the element's <code>location</code> member if <code>location</code> is
-declared. If it is not, the AS uses the entry's locations.<a href="#section-3.2-11.1.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-11.1.1">If <code>authzen_cells</code> names a member for that field, the values come from
+that member of the element.<a href="#section-3.2-11.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.2-11.2">
-            <p id="section-3.2-11.2.1">The actions are the element's <code>actions</code> member if <code>actions</code> is declared.
-If it is not, the AS uses the entry's actions.<a href="#section-3.2-11.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-3.2-11.3">
-            <p id="section-3.2-11.3.1">Datatypes, if the entry has any, come from the entry as usual.<a href="#section-3.2-11.3.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-11.2.1">If it does not, the values come from the entry, as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms
+them.<a href="#section-3.2-11.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.2-12">For the <code>files</code> entry above, that gives three cells: (<code>/myfiles/A</code>,
@@ -1682,20 +1689,44 @@ declared mapping.<a href="#section-3.2-13" class="pilcrow">¶</a></p>
 <p id="section-3.2-14">The following are mapping errors (<a href="#errors" class="auto internal xref">Section 10</a>):<a href="#section-3.2-14" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2-15.1">
-            <p id="section-3.2-15.1.1"><code>items</code> is missing from the entry, is not an array, or is empty.<a href="#section-3.2-15.1.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-15.1.1"><code>items</code> is missing from the entry, is not an array of objects, or is
+empty.<a href="#section-3.2-15.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.2-15.2">
-            <p id="section-3.2-15.2.1">An element is missing a declared member, or holds the wrong type there.<a href="#section-3.2-15.2.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-15.2.1">An element is missing a member that <code>authzen_cells</code> names, or that member
+is not a string or a non-empty array of strings.<a href="#section-3.2-15.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.2-16">The AS MUST limit the number of cells it forms for one entry, and MUST reject
 an entry over that limit with <code>invalid_authorization_details</code> before asking
 the PDP, for the reasons <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> gives under Request Amplification.<a href="#section-3.2-16" class="pilcrow">¶</a></p>
-<p id="section-3.2-17">Only declare <code>authzen_cells</code> if removing things from the list makes the
-grant smaller. That is true for files. It is not true for a bulk payment,
-where removing a line changes the payment, or for a list of required
-approvers, where removing one makes the grant bigger. Types like those do not
-declare it, and are granted all or nothing.<a href="#section-3.2-17" class="pilcrow">¶</a></p>
+<p id="section-3.2-17">Declaring <code>authzen_cells</code> says two things about the type: that an element
+asks for every combination of its values, and that removing values or
+elements makes the grant smaller. Both are true for files. The second is not
+true for a bulk payment, where removing a line changes the payment, or for a
+list of required approvers, where removing one makes the grant bigger. Types
+like those do not declare it, and are granted all or nothing.<a href="#section-3.2-17" class="pilcrow">¶</a></p>
+<p id="section-3.2-18"><code>authzen_cells</code> reaches one level down: the list is a member of the entry,
+and the members it names are members of each element. A list inside an
+element is not split further; it is part of the element, and is decided
+with it. A type that needs to narrow at a deeper level has other options:<a href="#section-3.2-18" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.2-19.1">
+            <p id="section-3.2-19.1.1">The client sends several entries, each small enough to be decided whole.<a href="#section-3.2-19.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.2">
+            <p id="section-3.2-19.2.1">The type is decided whole, using <code>for_each</code> where it needs one decision
+per element (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a href="#section-3.2-19.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.3">
+            <p id="section-3.2-19.3.1">The PDP returns the narrowed entry itself, in the <code>authorization_details</code>
+key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> (<a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#section-3.2-19.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.2-19.4">
+            <p id="section-3.2-19.4.1">The type definer reshapes the type, so that what should be narrowed sits
+one level down.<a href="#section-3.2-19.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 </section>
 </div>
 <div id="reassembly">
@@ -1704,44 +1735,70 @@ declare it, and are granted all or nothing.<a href="#section-3.2-17" class="pilc
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-narrowing-a-list" class="section-name selfRef">Narrowing a List</a>
         </h3>
 <p id="section-3.3-1">When the PDP denies some cells of an entry whose type declares
-<code>authzen_cells</code>, the AS removes what was denied, as follows. This replaces
-"A Denied Cell Narrows an Entry" of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> for such an entry.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.3-2.1">
-            <p id="section-3.3-2.1.1">If <code>actions</code> is declared, an action is removed from an element unless
-every cell formed from that element and that action was permitted.<a href="#section-3.3-2.1.1" class="pilcrow">¶</a></p>
+<code>authzen_cells</code>, the AS removes what was denied. This replaces "A Denied
+Cell Narrows an Entry" of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> for such an entry. For each element:<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-3.3-2">
+<li id="section-3.3-2.1">
+            <p id="section-3.3-2.1.1">Group the element's cells by the values they take from the element. Cells
+that differ only in values taken from the entry are in the same group. A
+group survives only if every cell in it was permitted.<a href="#section-3.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-2.2">
-            <p id="section-3.3-2.2.1">If <code>actions</code> is not declared, an element is removed unless every cell
-formed from it was permitted.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
+          <li id="section-3.3-2.2">
+            <p id="section-3.3-2.2.1">If no group survives, remove the element.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-2.3">
-            <p id="section-3.3-2.3.1">An element with no actions left is removed.<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
+          <li id="section-3.3-2.3">
+            <p id="section-3.3-2.3.1">If the surviving groups are every combination of the values they use,
+keep the element, with each named member reduced to those values.<a href="#section-3.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-2.4">
-            <p id="section-3.3-2.4.1">Nothing else in the entry or its elements changes.<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+          <li id="section-3.3-2.4">
+            <p id="section-3.3-2.4.1">Otherwise, replace the element with several copies of it, each reduced as
+in step 3, that together hold exactly the surviving groups.<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
-        </ul>
-<p id="section-3.3-3">An entry with no elements left is dropped, like an entry whose cells were all
+        </ol>
+<p id="section-3.3-3">A member that held a string still holds a string, and a member that held an
+array still holds an array. Nothing else in the entry or its elements
+changes. The AS never widens an element to cover a group that did not
+survive, so it can never grant something the PDP did not permit.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">For <code>files</code>, each element names one path, so step 3 always applies: denying
+write on <code>/myfiles/A/X</code> leaves that element with <code>"access": ["read"]</code>. Step
+4 is needed only when an element names two members that each hold several
+values. Suppose a type's element is:<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.3-5">
+<pre>
+{ "paths": ["/a", "/b"], "access": ["read", "write"] }
+</pre><a href="#section-3.3-5" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3-6">with <code>"locations": "paths"</code> and <code>"actions": "access"</code>, and the PDP denies
+write on <code>/b</code>. Three groups survive: (<code>/a</code>, <code>read</code>), (<code>/a</code>, <code>write</code>), and
+(<code>/b</code>, <code>read</code>). No single element holds exactly those, so the AS replaces it
+with two, for example:<a href="#section-3.3-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.3-7">
+<pre>
+{ "paths": ["/a"], "access": ["read", "write"] },
+{ "paths": ["/b"], "access": ["read"] }
+</pre><a href="#section-3.3-7" class="pilcrow">¶</a>
+</div>
+<p id="section-3.3-8">An entry with no elements left is dropped, like an entry whose cells were all
 denied, and <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> says what happens if no entry is left in the
-request. The AS only removes things, so it can never grant something the PDP
-did not permit.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
-<p id="section-3.3-4">A PDP may instead return the entry it permits, in the <code>authorization_details</code>
+request.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
+<p id="section-3.3-9">A PDP may instead return the entry it permits, in the <code>authorization_details</code>
 key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. For an entry of such a type, the structural check of
-<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> also requires that the returned entry be one the AS could have
-produced by the steps above:<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> also requires that no element grow:<a href="#section-3.3-9" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.3-5.1">
-            <p id="section-3.3-5.1.1">Every member other than the list is unchanged.<a href="#section-3.3-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.3-10.1">
+            <p id="section-3.3-10.1.1">Every member of the entry other than the list is unchanged.<a href="#section-3.3-10.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-5.2">
-            <p id="section-3.3-5.2.1">The list holds some of the requested elements, in the requested order.<a href="#section-3.3-5.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.3-10.2">
+            <p id="section-3.3-10.2.1">Each returned element matches one requested element in every member that
+<code>authzen_cells</code> does not name.<a href="#section-3.3-10.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.3-5.3">
-            <p id="section-3.3-5.3.1">Each element is unchanged, except that its declared <code>actions</code> member may
-hold fewer values, but not none.<a href="#section-3.3-5.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.3-10.3">
+            <p id="section-3.3-10.3.1">In each member that <code>authzen_cells</code> names, it holds at least one of that
+requested element's values and no others, with the same JSON type.<a href="#section-3.3-10.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
+<p id="section-3.3-11">The returned list may hold more elements than the request did, and in any
+order.<a href="#section-3.3-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="prospective-token">
@@ -2289,7 +2346,7 @@ granted.<a href="#section-8.3-6" class="pilcrow">¶</a></p>
 <pre>
 "authzen_cells": {
   "items": "permissions",
-  "location": "path",
+  "locations": "path",
   "actions": "access"
 }
 </pre>
@@ -2828,6 +2885,12 @@ binding may do so. (<a href="https://github.com/ogazitt/oauth-authzen/issues/17"
 prospective token, instead of relying on optional selection?
 (<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)<a href="#appendix-B-2.4.1" class="pilcrow">¶</a></p>
 </li>
+        <li id="appendix-B-2.5">
+          <p id="appendix-B-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>). Is there a
+deployed type that needs to narrow a list inside an element, which none
+of the options listed there serves?
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.5.1" class="pilcrow">¶</a></p>
+</li>
       </ol>
 </section>
 </div>
@@ -2863,8 +2926,9 @@ element with the entry decided whole (<a href="#envelopes" class="auto internal 
 </li>
           <li class="normal" id="appendix-D.1-1.3">
             <p id="appendix-D.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
-decided one by one, and defines how a denied element narrows the entry
-(<a href="#cell-axis" class="auto internal xref">Section 3.2</a>, <a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
+decided one by one, each with its own locations, actions, and datatypes,
+and defines how a denied cell narrows or splits an element (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>,
+<a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-D.1-1.4">
             <p id="appendix-D.1-1.4.1">Requires optional selection for every token claim other than <code>sub</code>.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>
