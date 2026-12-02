@@ -2078,9 +2078,13 @@ them into several entries, in the shape of RFC 9396 Figure 6.<a href="#section-7
 <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines (<a href="#declared-mappings" class="auto internal xref">Section 8</a>). Where <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> declines to
 compound a datatype into an action name (a <code>datatypes</code> value containing a
 colon), <code>cell.name</code> is the action alone.<a href="#section-7-10" class="pilcrow">¶</a></p>
-<p id="section-7-11">The default asks about the location, not about a specific resource. A type
-whose decisions depend on a specific resource declares a mapping
-(<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
+<p id="section-7-11">The default asks about the location, not about a specific resource, even
+when the entry has an <code>identifier</code>. Using <code>identifier</code> as <code>resource.id</code> would
+give a collection and its members the same <code>resource.type</code>, would drop the
+location from the question, and would make the default differ from the
+per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. A type whose decisions depend on a
+specific resource declares a mapping instead, which can give the resource
+its own type (<a href="#granularity" class="auto internal xref">Section 8.5</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="declared-mappings">
@@ -2899,49 +2903,38 @@ combinations conforms.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 an issue in the editor's repository.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-C-2">
 <li id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1">Should the default mapping use <code>identifier</code> as <code>resource.id</code> when it is
-present? (<a href="https://github.com/ogazitt/oauth-authzen/issues/15">#15</a>)
-Types built only from common data fields would then get instance-level
-questions without a declared mapping. But the default can only use the
-type as <code>resource.type</code>, so a collection and its members would share a
-type and differ only by identifier, and the default is the per-cell
-mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>, which would have to change too.
-<strong>Proposed resolution:</strong> no change. A type that needs instance-level
-questions declares a short mapping, as <a href="#granularity" class="auto internal xref">Section 8.5</a> shows.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
+          <p id="appendix-C-2.1.1"><span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> has no extension point for type metadata members, so
 <code>authzen_mapping</code> and <code>authzen_cells</code> have no registered home.
 (<a href="https://github.com/ogazitt/oauth-authzen/issues/16">#16</a>)
 Carrying the mapping in the type's <code>schema</code> instead was dropped for the
 reason COAZ-MCP moved to <code>_meta</code> (<a href="#declaring" class="auto internal xref">Section 6</a>).
 <strong>Proposed resolution:</strong> ask <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span> for a registry of type metadata
 members and a rule that a consumer ignores members it does not
-understand, and register both members there (<a href="#iana-considerations" class="auto internal xref">Section 14</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+understand, and register both members there (<a href="#iana-considerations" class="auto internal xref">Section 14</a>).<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
+        <li id="appendix-C-2.2">
+          <p id="appendix-C-2.2.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
 has been proposed but not yet merged
 (<a href="https://github.com/openid/authzen/pull/810">openid/authzen#810</a>).
 <code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
 into cells and narrows it, which depends on a change to <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>
 that lets a binding do so
-(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/openid/authzen/pull/815">openid/authzen#815</a>).<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-2.4">
-          <p id="appendix-C-2.4.1">Should the mapping be able to name the claims it requires of the
+        <li id="appendix-C-2.3">
+          <p id="appendix-C-2.3.1">Should the mapping be able to name the claims it requires of the
 prospective token, instead of relying on optional selection?
 (<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)
 <strong>Proposed resolution:</strong> no. Every mapping uses optional selection for
 any claim other than the subject-identity claim
 (<a href="#prospective-token" class="auto internal xref">Section 3.4</a>), which needs no new member and no negotiation
-between a type definer and an AS.<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+between a type definer and an AS.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-2.5">
-          <p id="appendix-C-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
+        <li id="appendix-C-2.4">
+          <p id="appendix-C-2.4.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
 deployed type that needs to narrow a list inside an element, which none
 of the options listed there serves?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.5.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
