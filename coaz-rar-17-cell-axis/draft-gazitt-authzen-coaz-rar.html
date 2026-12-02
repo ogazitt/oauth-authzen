@@ -1326,7 +1326,7 @@ types metadata of <span>[<a href="#RARMETA" class="cite xref">RARMETA</a>]</span
 applies the mapping at issuance, to each cell of each requested entry, in
 place of the per-cell mapping of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. It is a companion to
 <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span>. Apart from the mapping, it changes <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> only for a type
-that declares <code>authzen_cells</code> (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
+that declares <code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1-7">The RS still decides each call for itself (<a href="#call-time" class="auto internal xref">Section 11</a>). The mapping helps
 there only as a shared vocabulary: it states the questions a decision about
 the type turns on, so the RS can ask its PDP in the same terms.<a href="#section-1-7" class="pilcrow">¶</a></p>
@@ -1364,7 +1364,7 @@ present, a <code>datatypes</code> value of an entry. <span><a href="https://rfc-
 entry as the product of these values; a cell is one element of that product.
 For a type that declares <code>authzen_cells</code>, the location or the action of a
 cell can instead come from an element of a list in the entry
-(<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-1.2-2.4.1" class="pilcrow">¶</a></p>
+(<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-1.2-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.2-2.5">Type Definer:</dt>
@@ -1552,7 +1552,7 @@ including <code>type</code>, after any enrichment by the AS (<a href="#enrichmen
 and a <code>name</code> key (string) holding the action name <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> forms for the
 cell: the action alone, or the action and datatype joined by a colon. For a
 type that declares <code>authzen_cells</code>, <code>cell</code> also has an <code>item</code> key holding
-the list element the cell came from (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>).<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+the list element the cell came from (<a href="#lists" class="auto internal xref">Section 3.2</a>).<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-3-2.5">
@@ -1581,11 +1581,11 @@ Authorization Detail Tuple section of <span>[<a href="#ISSUANCE" class="cite xre
 for absent members: an absent <code>locations</code> takes each requested target, an
 absent <code>actions</code> takes the reserved name <code>authorization_detail</code>, and an absent
 <code>datatypes</code> yields cells without a <code>datatype</code> key. Unless the type declares
-<code>authzen_cells</code> (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>), this binding does not change how many cells
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>), this binding does not change how many cells
 an entry has; it changes only how each cell becomes evaluations.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="cell-axis">
+<div id="lists">
 <section id="section-3.2">
         <h3 id="name-lists-of-permissions">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-lists-of-permissions" class="section-name selfRef">Lists of Permissions</a>
@@ -1720,7 +1720,7 @@ per element (<a href="#envelopes" class="auto internal xref">Section 5</a>).<a h
 </li>
           <li class="normal" id="section-3.2-19.3">
             <p id="section-3.2-19.3.1">The PDP returns the narrowed entry itself, in the <code>authorization_details</code>
-key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> (<a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#section-3.2-19.3.1" class="pilcrow">¶</a></p>
+key of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> (<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#section-3.2-19.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.2-19.4">
             <p id="section-3.2-19.4.1">The type definer reshapes the type, so that what should be narrowed sits
@@ -1729,7 +1729,7 @@ one level down.<a href="#section-3.2-19.4.1" class="pilcrow">¶</a></p>
         </ul>
 </section>
 </div>
-<div id="reassembly">
+<div id="narrowing">
 <section id="section-3.3">
         <h3 id="name-narrowing-a-list">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-narrowing-a-list" class="section-name selfRef">Narrowing a List</a>
@@ -1874,7 +1874,7 @@ any limit it applies to the batch under <span>[<a href="#ISSUANCE" class="cite x
 <p id="section-5-5">A cell is permitted only if all of its evaluations are permits, so with
 <code>for_each</code> one denied element refuses the whole cell. If a denied element
 should instead remove just that element from the grant, the type declares
-<code>authzen_cells</code> (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>) rather than using <code>for_each</code>.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) rather than using <code>for_each</code>.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="operations">
 <section id="section-5.1">
         <h3 id="name-operations-in-scope">
@@ -1919,7 +1919,7 @@ binding, for entries of this type.<a href="#section-6-2.2.1" class="pilcrow">¶<
 <code>authzen_cells</code>:</dt>
         <dd style="margin-left: 1.5em" id="section-6-2.4">
           <p id="section-6-2.4.1">OPTIONAL. Names a list in entries of this type whose elements are decided
-one by one (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>). It can be declared with or without
+one by one (<a href="#lists" class="auto internal xref">Section 3.2</a>). It can be declared with or without
 <code>authzen_mapping</code>.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
@@ -2395,7 +2395,7 @@ evaluation:<a href="#section-8.4-5" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="section-8.4-7">If the PDP denies <code>write</code> on <code>/myfiles/A/X</code>, the AS removes <code>write</code> from that
-element (<a href="#reassembly" class="auto internal xref">Section 3.3</a>) and grants:<a href="#section-8.4-7" class="pilcrow">¶</a></p>
+element (<a href="#narrowing" class="auto internal xref">Section 3.3</a>) and grants:<a href="#section-8.4-7" class="pilcrow">¶</a></p>
 <span id="name-the-files-entry-after-one-d"></span><div id="fig-files-granted">
 <figure id="figure-12">
           <div class="lang-json sourcecode" id="section-8.4-8.1">
@@ -2504,7 +2504,7 @@ concrete arguments at issuance, which it otherwise does not have.<a href="#secti
 </li>
         <li id="section-9-2.3">
           <p id="section-9-2.3.1">Form the entry's cells (<a href="#cells" class="auto internal xref">Section 3.1</a>), or, for a type that declares
-<code>authzen_cells</code>, as <a href="#cell-axis" class="auto internal xref">Section 3.2</a> defines.<a href="#section-9-2.3.1" class="pilcrow">¶</a></p>
+<code>authzen_cells</code>, as <a href="#lists" class="auto internal xref">Section 3.2</a> defines.<a href="#section-9-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-9-2.4">
           <p id="section-9-2.4.1">For each cell, populate the input variables (<a href="#information-model" class="auto internal xref">Section 3</a>),
@@ -2516,9 +2516,9 @@ place of the evaluation <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a
 <p id="section-9-3">The AS then sends the batch, including the gate tuples <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines,
 and composes the result as <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> defines, treating a cell as permitted
 only if every evaluation the mapping produced for it is a permit. An entry of a
-type that declares <code>authzen_cells</code> is narrowed as <a href="#reassembly" class="auto internal xref">Section 3.3</a> defines. The
+type that declares <code>authzen_cells</code> is narrowed as <a href="#narrowing" class="auto internal xref">Section 3.3</a> defines. The
 response shaping and no-broadening rules of <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> are unchanged, and
-its structural check is unchanged except as <a href="#reassembly" class="auto internal xref">Section 3.3</a> adds to it.<a href="#section-9-3" class="pilcrow">¶</a></p>
+its structural check is unchanged except as <a href="#narrowing" class="auto internal xref">Section 3.3</a> adds to it.<a href="#section-9-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="errors">
@@ -2878,7 +2878,7 @@ would share a type and differ only by identifier.<a href="#appendix-B-2.1.1" cla
           <p id="appendix-B-2.3.1"><code>for_each</code> (<a href="#envelopes" class="auto internal xref">Section 5</a>) depends on a change to the COAZ Framework that
 has been proposed but not yet merged
 (<a href="https://github.com/openid/authzen/pull/810">openid/authzen#810</a>).
-<code>authzen_cells</code> (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
+<code>authzen_cells</code> (<a href="#lists" class="auto internal xref">Section 3.2</a>) changes how <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> splits an entry
 into cells and narrows it, and <span>[<a href="#ISSUANCE" class="cite xref">ISSUANCE</a>]</span> does not yet say that a
 binding may do so. (<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
 </li>
@@ -2888,10 +2888,10 @@ prospective token, instead of relying on optional selection?
 (<a href="https://github.com/ogazitt/oauth-authzen/issues/18">#18</a>)<a href="#appendix-B-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-B-2.5">
-          <p id="appendix-B-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>). Is there a
+          <p id="appendix-B-2.5.1"><code>authzen_cells</code> narrows one level down (<a href="#lists" class="auto internal xref">Section 3.2</a>). Is there a
 deployed type that needs to narrow a list inside an element, which none
 of the options listed there serves?
-(<a href="https://github.com/ogazitt/oauth-authzen/issues/17">#17</a>)<a href="#appendix-B-2.5.1" class="pilcrow">¶</a></p>
+(<a href="https://github.com/ogazitt/oauth-authzen/issues/22">#22</a>)<a href="#appendix-B-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
@@ -2929,8 +2929,8 @@ element with the entry decided whole (<a href="#envelopes" class="auto internal 
           <li class="normal" id="appendix-D.1-1.3">
             <p id="appendix-D.1-1.3.1">Adds <code>authzen_cells</code>, which lets a type declare a list whose elements are
 decided one by one, each with its own locations, actions, and datatypes,
-and defines how a denied cell narrows or splits an element (<a href="#cell-axis" class="auto internal xref">Section 3.2</a>,
-<a href="#reassembly" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
+and defines how a denied cell narrows or splits an element (<a href="#lists" class="auto internal xref">Section 3.2</a>,
+<a href="#narrowing" class="auto internal xref">Section 3.3</a>).<a href="#appendix-D.1-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-D.1-1.4">
             <p id="appendix-D.1-1.4.1">Requires optional selection for every token claim other than <code>sub</code>.<a href="#appendix-D.1-1.4.1" class="pilcrow">¶</a></p>

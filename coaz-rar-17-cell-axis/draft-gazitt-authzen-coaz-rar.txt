@@ -1300,8 +1300,8 @@ Appendix B.  Open Issues
 
    5.  authzen_cells narrows one level down (Section 3.2).  Is there a
        deployed type that needs to narrow a list inside an element,
-       which none of the options listed there serves? (#17
-       (https://github.com/ogazitt/oauth-authzen/issues/17))
+       which none of the options listed there serves? (#22
+       (https://github.com/ogazitt/oauth-authzen/issues/22))
 
 Appendix C.  Acknowledgments
 
