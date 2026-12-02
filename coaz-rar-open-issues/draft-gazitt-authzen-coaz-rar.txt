@@ -1340,7 +1340,8 @@ Appendix C.  Open Issues
        (Section 3.2) changes how [ISSUANCE] splits an entry into cells
        and narrows it, which depends on a change to [ISSUANCE] that lets
        a binding do so (openid/authzen#815
-       (https://github.com/openid/authzen/pull/815)).
+       (https://github.com/openid/authzen/pull/815)). (#25
+       (https://github.com/ogazitt/oauth-authzen/issues/25))
 
    3.  authzen_cells narrows one level down (Section 3.2).  Is there a
        deployed type that needs to narrow a list inside an element,
