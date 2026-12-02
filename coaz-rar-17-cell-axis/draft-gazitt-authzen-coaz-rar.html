@@ -1774,8 +1774,10 @@ write on <code>/b</code>. Three groups survive: (<code>/a</code>, <code>read</co
 with two, for example:<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-3.3-7">
 <pre>
-{ "paths": ["/a"], "access": ["read", "write"] },
-{ "paths": ["/b"], "access": ["read"] }
+[
+  { "paths": ["/a"], "access": ["read", "write"] },
+  { "paths": ["/b"], "access": ["read"] }
+]
 </pre><a href="#section-3.3-7" class="pilcrow">¶</a>
 </div>
 <p id="section-3.3-8">An entry with no elements left is dropped, like an entry whose cells were all

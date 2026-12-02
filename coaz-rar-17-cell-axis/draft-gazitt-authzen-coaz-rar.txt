@@ -468,8 +468,10 @@ Table of Contents
    read).  No single element holds exactly those, so the AS replaces it
    with two, for example:
 
-   { "paths": ["/a"], "access": ["read", "write"] },
-   { "paths": ["/b"], "access": ["read"] }
+   [
+     { "paths": ["/a"], "access": ["read", "write"] },
+     { "paths": ["/b"], "access": ["read"] }
+   ]
 
    An entry with no elements left is dropped, like an entry whose cells
    were all denied, and [ISSUANCE] says what happens if no entry is left
