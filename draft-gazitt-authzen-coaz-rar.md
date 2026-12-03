@@ -1179,16 +1179,7 @@ an issue in the editor's repository.
    ({{iana-considerations}}). Requested of {{RARMETA}} in
    [its issue #19](https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/issues/19).
 
-2. `for_each` ({{envelopes}}) depends on a change to the COAZ Framework that
-   has been proposed but not yet merged
-   ([openid/authzen#810](https://github.com/openid/authzen/pull/810)).
-   `authzen_cells` ({{lists}}) changes how {{ISSUANCE}} splits an entry
-   into cells and narrows it, which depends on a change to {{ISSUANCE}}
-   that lets a binding do so
-   ([openid/authzen#815](https://github.com/openid/authzen/pull/815)).
-   ([#25](https://github.com/ogazitt/oauth-authzen/issues/25))
-
-3. `authzen_cells` narrows one level down ({{lists}}). Is there a
+2. `authzen_cells` narrows one level down ({{lists}}). Is there a
    deployed type that needs to narrow a list inside an element, which none
    of the options listed there serves?
    ([#22](https://github.com/ogazitt/oauth-authzen/issues/22))
