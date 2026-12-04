@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T15:15:48.204650+00:00",
+  "timestamp": "2026-12-04T00:36:09.002817+00:00",
   "repo": "ogazitt/oauth-authzen",
   "labels": [
     {
@@ -450,7 +450,7 @@
       "id": "I_kwDOTnp6ss8AAAABYa9Lsg",
       "title": "Should the default mapping use `identifier` as `resource.id` when present?",
       "url": "https://github.com/ogazitt/oauth-authzen/issues/15",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ogazitt",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -460,9 +460,17 @@
       ],
       "body": "The default mapping asks about the location, so for types built from common data fields the RS can only ask about the collection unless the type declares a mapping. Using `identifier` when present would give those types instance-level questions for free.\n\nThe catch: the default can only use the RAR type as `resource.type`, so a collection and its members would share a type and differ only by id.\n\nSince the default is the issuance profile's projection, a yes here is also a change to `{#rar-tuple}` in openid/authzen.\n",
       "createdAt": "2026-10-20T00:36:53Z",
-      "updatedAt": "2026-10-20T00:36:53Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-02T02:05:16Z",
+      "closedAt": "2026-12-02T02:05:16Z",
+      "comments": [
+        {
+          "author": "ogazitt",
+          "authorAssociation": "OWNER",
+          "body": "Resolved with no change: the default mapping keeps asking about the location. Using `identifier` as `resource.id` would give a collection and its members the same `resource.type`, drop the location (which the issuance profile uses to restrict the audience) from the question, and make the default differ from the issuance profile's per-cell mapping. A type that needs instance-level questions declares a short mapping, as the Class and Instance example shows. The rationale is now in the Default Mapping section (#24).\n",
+          "createdAt": "2026-12-02T02:05:15Z",
+          "updatedAt": "2026-12-02T02:05:15Z"
+        }
+      ]
     },
     {
       "number": 16,
@@ -488,7 +496,7 @@
       "id": "I_kwDOTnp6ss8AAAABYa9NdA",
       "title": "Types whose multiplicity is in a type-specific array",
       "url": "https://github.com/ogazitt/oauth-authzen/issues/17",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ogazitt",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -498,8 +506,8 @@
       ],
       "body": "RFC 9396 Figure 4:\n\n```json\n{ \"type\": \"https://scheme.example.org/files\",\n  \"locations\": [\"https://example.com/files\"],\n  \"permissions\": [\n    { \"path\": \"/myfiles/A\",   \"access\": [\"read\"] },\n    { \"path\": \"/myfiles/A/X\", \"access\": [\"read\", \"write\"] } ] }\n```\n\nThe decision is three (path, access) pairs: `read /myfiles/A`, `read /myfiles/A/X`, `write /myfiles/A/X`. The issuance profile forms cells only from `locations`, `actions`, and `datatypes`, so this entry is one cell, and a mapping runs once for it.\n\n### What a mapping can do today\n\n- **Pass the array as a property** (`resource.properties`): one decision, but the paths are entities, and an advisory bag is the wrong place for decision-critical inputs.\n- **Address fixed indices** (`$detail.permissions[0]`): breaks on any other length, and an extra item goes unevaluated.\n- **One entry per item** (RFC 9396 Figure 6): works today, and a denied entry narrows the grant under the issuance profile's \"A Denied Cell Narrows an Entry\".\n\n### What per-item decisions would need\n\n**1. Fan-out (request side).** The limit isn't CEL (`detail.permissions.map(...)` is legal); it's Section 2.6 of the COAZ framework, which requires the number of decisions to be fixed by the envelope. Two options:\n\n- a. A binding-level declaration in the type metadata naming an array (by path, not by expression) as cell-forming, with an `item` cell variable. This is how this binding already reconciles a variable cell count with the framework for `locations` \u00d7 `actions`.\n- b. A framework-level `for_each` envelope, which would also serve COAZ-MCP tools that take arrays.\n\nEither needs a bound on the item count, so a client can't inflate the batch.\n\n**2. Reassembly (return side).** Without it, one denied item still denies the whole entry. To issue `[{A, [read]}, {A/X, [read]}]`, the AS has to know that dropping an item narrows the grant (true for file grants; not for a bulk payment, where dropping a line changes the transaction, or a list of required approvers, where it broadens it), and how to remove part of an item (`access` is a set, `path` is the key). Only the type definer knows this, so it would be declared per type, next to `authzen_mapping`. COAZ maps messages to requests and has no return path, so this would live in this binding.\n\n### Not affected\n\nThe Resource PEP. A call touches one path with one access, so its projection is one cell. The multiplicity exists only in a request for a grant.\n\n### Question\n\nShould this binding take on fan-out and reassembly (1a + 2), ask the framework for 1b, or leave such types to one entry per item and say so?\n",
       "createdAt": "2026-10-20T00:36:56Z",
-      "updatedAt": "2026-11-02T00:12:30Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-02T00:59:45Z",
+      "closedAt": "2026-12-02T00:59:45Z",
       "comments": [
         {
           "author": "ogazitt",
@@ -515,7 +523,7 @@
       "id": "I_kwDOTnp6ss8AAAABYa9OMw",
       "title": "Should a mapping name the token claims it needs?",
       "url": "https://github.com/ogazitt/oauth-authzen/issues/18",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ogazitt",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -525,9 +533,17 @@
       ],
       "body": "At the AS, `token` holds only the claims the AS will mint. Today a mapping intended for both enforcement points must use `.?` for anything but `sub`.\n\nAlternatively a mapping could declare required claims, and an AS that can't supply them would refuse to adopt the type.\n",
       "createdAt": "2026-10-20T00:36:57Z",
-      "updatedAt": "2026-10-20T00:36:57Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-02T02:12:15Z",
+      "closedAt": "2026-12-02T02:12:15Z",
+      "comments": [
+        {
+          "author": "ogazitt",
+          "authorAssociation": "OWNER",
+          "body": "Resolved with no change to the mechanism: a mapping does not list the claims it needs. Every mapping uses optional selection (`.?`) for any claim other than the subject-identity claim, so a mapping stays usable on an AS that does not mint a claim, without a new metadata member or an adoption-time check between the type definer and the AS. The draft now also says that an absent claim is left out of the request, not refused, so a policy that requires the claim must deny when it is absent. Text is in The Prospective Token section (coaz-rar-open-issues, to be merged).\n",
+          "createdAt": "2026-12-02T02:12:14Z",
+          "updatedAt": "2026-12-02T02:12:14Z"
+        }
+      ]
     },
     {
       "number": 19,
@@ -546,6 +562,44 @@
       "createdAt": "2026-10-26T12:14:58Z",
       "updatedAt": "2026-10-26T12:17:15Z",
       "closedAt": "2026-10-26T12:17:15Z",
+      "comments": []
+    },
+    {
+      "number": 22,
+      "id": "I_kwDOTnp6ss8AAAABkV8Uvg",
+      "title": "Does any deployed type need authzen_cells to narrow below one level?",
+      "url": "https://github.com/ogazitt/oauth-authzen/issues/22",
+      "state": "OPEN",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "design",
+        "coaz-rar"
+      ],
+      "body": "`authzen_cells` decomposes a list in the entry and the members of each element. A list inside an element is decided with the element. The draft lists four alternatives for deeper types (several entries, `for_each`, PDP-returned `authorization_details`, reshaping the type). Is there a real type that none of those serves? If not, this closes with no change.\n",
+      "createdAt": "2026-12-02T00:29:36Z",
+      "updatedAt": "2026-12-02T04:53:41Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 25,
+      "id": "I_kwDOTnp6ss8AAAABkZH_Jw",
+      "title": "COAZ-RAR depends on two unmerged openid/authzen PRs",
+      "url": "https://github.com/ogazitt/oauth-authzen/issues/25",
+      "state": "CLOSED",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "authzen-wg",
+        "coaz-rar"
+      ],
+      "body": "COAZ-RAR -01 relies on two changes to other AuthZEN documents that are proposed but not merged:\n\n- **openid/authzen#810** (COAZ Framework): `for_each` in an `evaluations` entry, which gives one decision per list element. COAZ-RAR uses it in Lists of Permissions, and the HelseID-shaped vector depends on it.\n- **openid/authzen#815** (Token Issuance): lets a per-type binding supply its own cell evaluations and how an entry is split. `authzen_cells` and Narrowing a List depend on it. Without it, the issuance profile's default splitting would apply.\n\nIf either PR changes in review, COAZ-RAR changes with it: the references, the text that depends on it, and the vectors in `test-vectors/coaz-rar/`.\n\n**Resolution:** close this issue once both PRs merge. At that point, replace the PR links in Open Issues with section references to the merged text, and drop item 2.\n",
+      "createdAt": "2026-12-02T04:50:24Z",
+      "updatedAt": "2026-12-03T22:23:54Z",
+      "closedAt": "2026-12-03T22:23:54Z",
       "comments": []
     }
   ],
@@ -581,26 +635,114 @@
     {
       "number": 21,
       "id": "PR_kwDOTnp6ss8AAAABTGP-Ag",
-      "title": "COAZ-RAR: for_each and a declared cell axis (#17)",
+      "title": "COAZ-RAR -01: scope to issuance, `for_each`, and `authzen_cells` (#17)",
       "url": "https://github.com/ogazitt/oauth-authzen/pull/21",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "ogazitt",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
-      "body": "First pass at #17, for review. Permits `for_each` (openid/authzen#810) for a cell that needs one decision per element and is decided whole, and adds `authzen_cells`, which lets a type declare a type-specific array as its cell axis so that a denied element narrows the grant. Adds the Files (RFC 9396 Figure 4) and patients examples.\n\nDraft: the wording will be simplified and the axis generalized in follow-up commits.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)",
+      "body": "Revs COAZ-RAR to -01. Closes #17.\n\n- **Scoped to token issuance.** The AS is the only enforcement point the binding defines. The architecture diagram still shows the RS leg, since both decisions go through the same Authorization API. RS behavior is now one non-normative section, and how an HTTP request maps to an entry is left out of scope.\n- **`for_each`** (openid/authzen#810), for one decision per list element with the entry decided whole.\n- **`authzen_cells`** (`items`, plus optional `locations`, `actions`, `datatypes`), for a list whose elements are decided one by one. A denied cell narrows or splits an element and never widens it. Narrowing goes one level deep; #22 asks whether any type needs more.\n- **Readability.** Plain-language rewrite, a worked example for the default mapping, and every example now opens with its entry (quoted from RFC 9396 where one exists).\n\nEach commit is a separate step and can be read as its own diff.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
       "createdAt": "2026-12-01T00:47:45Z",
-      "updatedAt": "2026-12-01T00:47:45Z",
+      "updatedAt": "2026-12-02T00:59:43Z",
       "baseRepository": "ogazitt/oauth-authzen",
       "baseRefName": "main",
       "baseRefOid": "30adbe09467183cd262f036b096ecafdb4990304",
       "headRepository": "ogazitt/oauth-authzen",
       "headRefName": "coaz-rar-17-cell-axis",
-      "headRefOid": "1a8c671ab4e4ba0a8a840fb067eb84b592fbf44d",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "a3867b2214b76e412d117e3aeb05e0e15b695fac",
+      "closedAt": "2026-12-02T00:59:43Z",
+      "mergedAt": "2026-12-02T00:59:43Z",
+      "mergedBy": "ogazitt",
+      "mergeCommit": {
+        "oid": "9aa59dd331e120234fd5a6f4a65aa8db740e25c6"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 23,
+      "id": "PR_kwDOTnp6ss8AAAABTaUAXw",
+      "title": "COAZ-RAR: align with COAZ-MCP 2026-07-28 (_meta, params, subject-identity claim)",
+      "url": "https://github.com/ogazitt/oauth-authzen/pull/23",
+      "state": "MERGED",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Aligns COAZ-RAR -01 with COAZ-MCP as amended by openid/authzen#734 (`_meta`) and #735 (MCP 2026-07-28). Stacked on #21.\n\n- **Mapping location.** Drops the step that read `x-authzen-mapping` from a type's `schema`. A tool adopted as a type brings its `_meta[\"net.openid.authzen/coaz-mcp\"]` mapping as the type's `authzen_mapping`, alongside its `inputSchema` as `schema`.\n- **`params`.** Now matches a `tools/call`: `name` is the tool's name (or the type, for other types), and `arguments` is the entry without `type`.\n- **Subject.** `subject.id` uses COAZ-MCP's subject-identity claim (`sub`, or a designated on-behalf-of claim). Unlike COAZ-MCP, a declared mapping can't take it from anywhere else.\n- **References.** COAZ-MCP retitled for 2026-07-28; MCP pinned to 2026-07-28.\n\nBoth openid/authzen PRs are approved but not merged; this assumes they land as they stand.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-12-02T01:00:53Z",
+      "updatedAt": "2026-12-02T01:54:27Z",
+      "baseRepository": "ogazitt/oauth-authzen",
+      "baseRefName": "main",
+      "baseRefOid": "9aa59dd331e120234fd5a6f4a65aa8db740e25c6",
+      "headRepository": "ogazitt/oauth-authzen",
+      "headRefName": "coaz-rar-mcp-alignment",
+      "headRefOid": "9c01ff1bd311d7baedd3edbb1c9ac158da7e64a1",
+      "closedAt": "2026-12-02T01:54:26Z",
+      "mergedAt": "2026-12-02T01:54:26Z",
+      "mergedBy": "ogazitt",
+      "mergeCommit": {
+        "oid": "6021b0a9d972cc66a852d9c81673687671715856"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 24,
+      "id": "PR_kwDOTnp6ss8AAAABTagIGQ",
+      "title": "COAZ-RAR: test vectors for the AS, and proposed resolutions for #15, #16, #18",
+      "url": "https://github.com/ogazitt/oauth-authzen/pull/24",
+      "state": "MERGED",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Adds 15 test vectors for the AS side of COAZ-RAR -01 under `test-vectors/coaz-rar/`, and a Test Vectors appendix that points to them. Stacked on #23.\n\nEach vector gives the adopted types metadata and a token request, and lists the cells, the evaluations each cell's mapping produces, the PDP's decisions (as inputs), and the grant or error. Gate tuples and the top-level subject and context belong to the issuance profile and are left out. `test-vectors/coaz-rar/README.md` describes the format and indexes the vectors.\n\nCoverage: the default mapping (with a Figure 6 split), a declared mapping, two decisions per cell, `for_each` permit and deny, `authzen_cells` (files, a split, elements decided whole), enrichment, optional claims, an adopted MCP tool's `params`, a subject mismatch, a missing declared member, and both limits.\n\nAlso updates Open Issue 3 to cite openid/authzen#815 (the issuance-profile change `authzen_cells` depends on) in place of the closed #17.\n\nA second commit adds a **proposed resolution** to Open Issues 1, 2 and 4 (#15, #16, #18): no change for #15 and #18; for #16, ask RARMETA for a type-metadata member registry and an ignore-unknown-members rule, with `authzen_cells` joining `authzen_mapping` as a registration candidate.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-12-02T01:17:40Z",
+      "updatedAt": "2026-12-02T02:05:20Z",
+      "baseRepository": "ogazitt/oauth-authzen",
+      "baseRefName": "main",
+      "baseRefOid": "6021b0a9d972cc66a852d9c81673687671715856",
+      "headRepository": "ogazitt/oauth-authzen",
+      "headRefName": "coaz-rar-test-vectors",
+      "headRefOid": "842d9279f4919d3679ca4c086341fca5aef17950",
+      "closedAt": "2026-12-02T02:05:20Z",
+      "mergedAt": "2026-12-02T02:05:20Z",
+      "mergedBy": "ogazitt",
+      "mergeCommit": {
+        "oid": "21634925a1961a5a13897afc072f84dbe84aa484"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 26,
+      "id": "PR_kwDOTnp6ss8AAAABTcwAkw",
+      "title": "COAZ-RAR: open issues #16, #18, #25",
+      "url": "https://github.com/ogazitt/oauth-authzen/pull/26",
+      "state": "MERGED",
+      "author": "ogazitt",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "coaz-rar"
+      ],
+      "body": "Brings the COAZ-RAR Open Issues section up to date with the tracker.\n\n- **#16:** the proposed resolution now cites the request filed with the RAR metadata draft ([yaron-zehavi/oauth-rich-authorization-requests-metadata#19](https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/issues/19)).\n- **#18:** resolved, and removed from Open Issues. A mapping does not list the claims it needs. The Prospective Token section now says that an absent claim is left out of the request, not refused, so a policy that requires the claim must deny when it is absent.\n- **Open Issue 2** (the dependency on openid/authzen#810 and #815) is now tracked as #25.\n\nOpen Issues now has three items: #16, #25, #22.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-12-02T05:01:32Z",
+      "updatedAt": "2026-12-02T05:07:36Z",
+      "baseRepository": "ogazitt/oauth-authzen",
+      "baseRefName": "main",
+      "baseRefOid": "21634925a1961a5a13897afc072f84dbe84aa484",
+      "headRepository": "ogazitt/oauth-authzen",
+      "headRefName": "coaz-rar-open-issues",
+      "headRefOid": "97d53ebe35b424e7b5bea4359f68d1b998b3375a",
+      "closedAt": "2026-12-02T05:07:33Z",
+      "mergedAt": "2026-12-02T05:07:33Z",
+      "mergedBy": "ogazitt",
+      "mergeCommit": {
+        "oid": "20bbe7fac3c1eac6c61dea3f759c077519c19433"
+      },
       "comments": [],
       "reviews": []
     }
