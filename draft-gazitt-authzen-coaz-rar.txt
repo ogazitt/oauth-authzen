@@ -4,7 +4,7 @@
 
 OpenID AuthZEN                                                 O. Gazitt
                                                              Independent
-                                                         3 December 2026
+                                                        14 December 2026
 
 
 COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests - Draft
@@ -616,9 +616,11 @@ Table of Contents
    and takes it on as configuration; the AS does not fetch a mapping
    from a type definer at request time.  The AS's types metadata
    endpoint is where others can read the mapping, not the source of its
-   authority.  Where one type is used by several RSs, possibly under
-   different operators, the type and its mapping are their shared
-   vocabulary.
+   authority.  Its readers are RSs and other ASes that use the type and
+   want the same mapping from the type's members to an evaluation
+   request; this binding defines no behavior for them.  Where one type
+   is used by several RSs, possibly under different operators, the type
+   and its mapping are their shared vocabulary.
 
    The types metadata endpoint is not access-controlled.  Publishing a
    mapping there discloses which members of a type the policy considers,
@@ -1290,9 +1292,10 @@ A.3.  OAuth 2.0 RAR Metadata and Error Remediation
 
    [RARMETA] defines the types metadata endpoint where a mapping is
    published, and the remediation challenge with which an RS tells a
-   client which entry to request.  It defines no consumer of the types
-   metadata within its own flow; this binding adds one, the AS's
-   issuance decision.
+   client which entry to request.  This binding adds a member to the
+   type metadata that endpoint publishes: the type definer's mapping,
+   which the AS adopts as configuration and applies in its issuance
+   decision (Section 6).
 
 A.4.  OAuth 2.0 Authority Metadata
 
