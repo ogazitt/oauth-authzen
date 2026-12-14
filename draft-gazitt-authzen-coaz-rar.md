@@ -571,8 +571,11 @@ or an MCP server. An AS operator **adopts** the mapping in the same act by
 which it adopts the type's schema today, and takes it on as configuration; the
 AS does not fetch a mapping from a type definer at request time. The AS's
 types metadata endpoint is where others can read the mapping, not the source
-of its authority. Where one type is used by several RSs, possibly under
-different operators, the type and its mapping are their shared vocabulary.
+of its authority. Its readers are RSs and other ASes that use the type and
+want the same mapping from the type's members to an evaluation request; this
+binding defines no behavior for them. Where one type is used by several RSs,
+possibly under different operators, the type and its mapping are their shared
+vocabulary.
 
 The types metadata endpoint is not access-controlled. Publishing a mapping
 there discloses which members of a type the policy considers, which is the
@@ -1139,8 +1142,9 @@ denied cell narrows it, and adds to the structural check.
 
 {{RARMETA}} defines the types metadata endpoint where a mapping is published,
 and the remediation challenge with which an RS tells a client which entry to
-request. It defines no consumer of the types metadata within its own flow;
-this binding adds one, the AS's issuance decision.
+request. This binding adds a member to the type metadata that endpoint
+publishes: the type definer's mapping, which the AS adopts as configuration
+and applies in its issuance decision ({{declaring}}).
 
 ## OAuth 2.0 Authority Metadata
 
