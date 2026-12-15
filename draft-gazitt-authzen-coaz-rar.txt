@@ -4,7 +4,7 @@
 
 OpenID AuthZEN                                                 O. Gazitt
                                                              Independent
-                                                        14 December 2026
+                                                        15 December 2026
 
 
 COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests - Draft
@@ -618,9 +618,9 @@ Table of Contents
    endpoint is where others can read the mapping, not the source of its
    authority.  Its readers are RSs and other ASes that use the type and
    want the same mapping from the type's members to an evaluation
-   request; this binding defines no behavior for them.  Where one type
-   is used by several RSs, possibly under different operators, the type
-   and its mapping are their shared vocabulary.
+   request.  Where one type is used by several RSs, possibly under
+   different operators, the type and its mapping are their shared
+   vocabulary.
 
    The types metadata endpoint is not access-controlled.  Publishing a
    mapping there discloses which members of a type the policy considers,
