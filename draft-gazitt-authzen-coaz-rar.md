@@ -572,8 +572,8 @@ which it adopts the type's schema today, and takes it on as configuration; the
 AS does not fetch a mapping from a type definer at request time. The AS's
 types metadata endpoint is where others can read the mapping, not the source
 of its authority. Its readers are RSs and other ASes that use the type and
-want the same mapping from the type's members to an evaluation request; this
-binding defines no behavior for them. Where one type is used by several RSs,
+want the same mapping from the type's members to an evaluation request.
+Where one type is used by several RSs,
 possibly under different operators, the type and its mapping are their shared
 vocabulary.
 
