@@ -6,12 +6,12 @@ This is the working area for individual Internet-Drafts.
 
 ## COAZ-RAR: COAZ Binding for OAuth 2.0 Rich Authorization Requests
 
-* [Editor's Copy](https://ogazitt.github.io/oauth-authzen/#go.draft-gazitt-authzen-coaz-rar.html)
+* [Working Group Draft](https://openid.github.io/authzen/authzen-coaz-rar-binding-1_0.html)
 
-A proposed binding of the OpenID AuthZEN COAZ framework, written for the
-AuthZEN working group rather than as an IETF Internet-Draft. It is edited
-here until the working group takes it up. Issues are welcome in this
-repository.
+A binding of the OpenID AuthZEN COAZ framework, adopted by the AuthZEN
+working group on 2026-12-17. It now lives in
+[openid/authzen](https://github.com/openid/authzen). See the post
+[here](https://notes.ogazitt.com/posts/coaz-rar-is-a-working-group-draft/).
 
 ## AuthZEN Profile for OAuth 2.0 Token Issuance
 
