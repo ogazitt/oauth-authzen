@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:36:09.002817+00:00",
+  "timestamp": "2026-12-20T04:25:20.219006+00:00",
   "repo": "ogazitt/oauth-authzen",
   "labels": [
     {
@@ -480,16 +480,26 @@
       "state": "OPEN",
       "author": "ogazitt",
       "authorAssociation": "OWNER",
-      "assignees": [],
+      "assignees": [
+        "ogazitt"
+      ],
       "labels": [
         "design",
         "coaz-rar"
       ],
       "body": "draft-ietf-oauth-rar-metadata-remediation defines a fixed set of members for a type's metadata object, with no registry and no rule for unknown members.\n\nOptions:\n- ask that draft for a registry\n- ask it for an ignore-unknown-members rule\n- put the mapping only in the schema (`x-authzen-mapping`, as COAZ-MCP does)\n",
       "createdAt": "2026-10-20T00:36:54Z",
-      "updatedAt": "2026-10-20T00:36:54Z",
+      "updatedAt": "2026-12-17T23:05:02Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "ogazitt",
+          "authorAssociation": "OWNER",
+          "body": "Proposed to RAR Metadata in [yaron-zehavi/oauth-rich-authorization-requests-metadata#20](https://github.com/yaron-zehavi/oauth-rich-authorization-requests-metadata/pull/20): consumers ignore type metadata members they don't understand, plus a registry of type metadata members modeled on RFC 8414's. Yaron supports it; it's [on the OAuth WG list](https://mailarchive.ietf.org/arch/msg/oauth/vSEd4jm-sMKv5tBAwe6B7OPpVvg/). COAZ-RAR registers `authzen_mapping` and `authzen_cells` there once it exists. Leaving this open until the PR lands.\n",
+          "createdAt": "2026-12-17T23:05:01Z",
+          "updatedAt": "2026-12-17T23:05:01Z"
+        }
+      ]
     },
     {
       "number": 17,
